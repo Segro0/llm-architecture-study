@@ -1,0 +1,129 @@
+---
+title: "내 과제"
+subtitle: "이 화면에서 과제를 올리고, 고치고, 지운다."
+html-table-processing: none
+---
+
+```{=html}
+<link rel="stylesheet" href="assets/manage.css">
+<div id="mgr">
+  <p id="mgr-demo" class="mgr-banner" hidden>미리보기다. 실제 저장소 대신 이 브라우저 안의 가짜 저장소에 저장되고, 새로고침하면 처음으로 돌아간다.</p>
+
+  <section id="mgr-login" hidden>
+    <p>스터디 저장소에 초대받은 GitHub 계정으로 로그인한다.</p>
+    <p id="mgr-login-msg" class="mgr-status mgr-err" role="status"></p>
+    <p><button type="button" id="mgr-oauth" class="btn btn-primary" hidden>GitHub으로 로그인</button></p>
+    <p class="mgr-dim mgr-small">한 번 로그인하면 탭을 닫아도 3시간 동안 남는다. 공용 컴퓨터에서는 다 쓰고 로그아웃한다.</p>
+    <details id="mgr-token-box">
+      <summary>토큰으로 로그인</summary>
+      <ol>
+        <li><a id="mgr-token-link" target="_blank" rel="noopener">토큰 만들기 페이지</a>를 연다. 이름과 권한(public_repo)은 채워져 있다.</li>
+        <li>Expiration을 90 days로 고르고, 맨 아래 <b>Generate token</b>을 누른다.</li>
+        <li>나온 토큰(ghp_로 시작)을 복사해 아래에 붙여 넣는다.</li>
+      </ol>
+      <div class="mgr-row">
+        <label for="mgr-token" class="visually-hidden">토큰</label>
+        <input type="password" id="mgr-token" class="form-control" autocomplete="off" placeholder="ghp_...">
+        <button type="button" id="mgr-token-go" class="btn btn-primary">로그인</button>
+      </div>
+    </details>
+    <details class="mgr-first">
+      <summary>처음이라면</summary>
+      <ol>
+        <li>GitHub 계정을 만든다. 이미 있으면 그대로 쓴다.</li>
+        <li>운영자에게 GitHub ID를 알린다.</li>
+        <li>메일로 온 저장소 초대를 수락한다.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section id="mgr-app" hidden>
+    <div class="mgr-bar">
+      <span class="mgr-dim"><b id="mgr-who"></b>로 로그인했다</span>
+      <span class="mgr-bar-btns">
+        <button type="button" id="mgr-board-btn" class="btn btn-sm btn-outline-primary" hidden>제출 현황</button>
+        <button type="button" id="mgr-logout" class="btn btn-sm btn-outline-secondary" data-keep="1">로그아웃</button>
+      </span>
+    </div>
+
+    <div id="mgr-board" hidden>
+      <h2>제출 현황</h2>
+      <p class="mgr-dim mgr-small">운영자에게만 보인다. 그 주 폴더에 보고서(.md)가 있으면 올림이다. 이름은 이 브라우저에만 저장되고 저장소에는 올라가지 않는다.</p>
+      <div class="mgr-board-wrap"><table id="mgr-board-table" class="mgr-board"></table></div>
+      <p id="mgr-board-empty" class="mgr-dim" hidden>아직 협업자로 들어온 참가자가 없다.</p>
+      <p><button type="button" id="mgr-board-reload" class="btn btn-sm btn-outline-secondary">다시 불러오기</button></p>
+    </div>
+
+    <div id="mgr-work">
+      <div class="mgr-pick">
+        <label>주차 <select id="mgr-week" class="form-select"></select></label>
+        <label id="mgr-folder-row" hidden>폴더 <select id="mgr-folder" class="form-select"></select></label>
+      </div>
+
+      <h2 id="mgr-title"></h2>
+      <div id="mgr-empty" class="mgr-empty" hidden>
+        <p id="mgr-empty-text"></p>
+        <button type="button" id="mgr-from-ref" class="btn btn-primary" hidden>참고 코드 가져오기</button>
+      </div>
+
+      <div id="mgr-expect" class="mgr-expect" hidden>
+        <h3>이번 주에 올릴 것</h3>
+        <ul id="mgr-expect-list"></ul>
+        <p class="mgr-small">파일 이름은 바꿔도 된다. <a id="mgr-template" download="report.md">보고서 틀 내려받기</a>. 내 컴퓨터에서 채워서 올린다.</p>
+      </div>
+
+      <h3>파일</h3>
+      <table class="mgr-table"><tbody id="mgr-files"></tbody></table>
+      <p id="mgr-nofiles" class="mgr-dim">파일이 없다.</p>
+      <div id="mgr-drop" class="mgr-drop">
+        <p>파일을 여기에 끌어다 놓거나</p>
+        <label class="btn btn-outline-primary">파일 고르기<input type="file" id="mgr-pick" multiple hidden></label>
+        <button type="button" id="mgr-new" class="btn btn-outline-primary">새 코드 파일에 붙여 넣기</button>
+        <p class="mgr-dim mgr-small">코드(.py .json .txt), 보고서(.md), 그림, .csv를 올릴 수 있다. 파일 하나에 1MB까지이고, 같은 이름이면 새 파일로 바뀐다.</p>
+      </div>
+      <p class="mgr-dim mgr-small mgr-rule">사이트는 누구나 볼 수 있다. 데이터, 가중치, 논문 그림, 연구실 내부 코드, 서버 경로, API 키는 올리지 않는다. 남의 코드를 가져왔다면 출처를 보고서에 적는다.</p>
+
+      <div id="mgr-warn" class="mgr-warn" role="alert" hidden>
+        <p><b>올리기 전에 확인한다.</b> 공개 사이트에 올라가면 안 되는 것처럼 보이는 글자가 있다.</p>
+        <ul id="mgr-warn-list"></ul>
+        <p class="mgr-small">키나 서버 경로라면 지우고 다시 올린다. 문제없는 글자라면 그대로 올려도 된다.</p>
+        <div class="mgr-row">
+          <button type="button" id="mgr-warn-go" class="btn btn-outline-danger">그래도 올리기</button>
+          <button type="button" id="mgr-warn-cancel" class="btn btn-outline-secondary">올리지 않기</button>
+        </div>
+      </div>
+
+      <div id="mgr-editor" class="mgr-editor" hidden>
+        <h3 id="mgr-ed-head"></h3>
+        <label>파일 이름 <input type="text" id="mgr-ed-name" class="form-control" autocomplete="off"></label>
+        <label for="mgr-ed-text" class="visually-hidden">내용</label>
+        <textarea id="mgr-ed-text" class="form-control" spellcheck="false"></textarea>
+        <div class="mgr-row">
+          <button type="button" id="mgr-ed-save" class="btn btn-primary">저장</button>
+          <button type="button" id="mgr-ed-cancel" class="btn btn-outline-secondary">닫기</button>
+        </div>
+      </div>
+
+      <h3>정보</h3>
+      <div class="mgr-form">
+        <label>한 줄 <input type="text" id="mgr-desc" class="form-control" maxlength="140" placeholder="무엇을 짰고 어디서 막혔나. 그 주 목록에 보인다"></label>
+        <label class="mgr-only-sub">확인 시험 <select id="mgr-status-sel" class="form-select"></select></label>
+        <label class="mgr-only-ref" hidden>설명 <textarea id="mgr-note" class="form-control" rows="3" placeholder="참가자가 무엇을 지우고 다시 짜면 되는지"></textarea></label>
+        <div class="mgr-row">
+          <button type="button" id="mgr-save" class="btn btn-primary">정보 저장</button>
+          <a id="mgr-view" class="btn btn-outline-secondary" hidden>사이트에서 보기</a>
+        </div>
+      </div>
+
+      <div class="mgr-danger">
+        <button type="button" id="mgr-delete-all"></button>
+      </div>
+    </div>
+
+    <p id="mgr-status" class="mgr-status" role="status" aria-live="polite"></p>
+  </section>
+</div>
+<script src="assets/config.js"></script>
+<script src="assets/weeks.js"></script>
+<script src="assets/manage.js"></script>
+```

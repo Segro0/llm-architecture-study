@@ -1,0 +1,42 @@
+---
+title: "LLM Architecture Study"
+subtitle: "GPT를 처음부터 짜서 학습시키고, 그 위에서 구조를 하나씩 바꿔 본다."
+description: "2027년 1~2월"
+html-table-processing: none
+---
+
+## 일정
+
+```{=html}
+<div id="sched-admin" class="sched-admin" hidden></div>
+<ol class="sched">
+<li data-id="01"><a href="weeks/01-gpt.html"><span class="n">1</span><span class="t"><b>GPT</b><span class="q">정보를 어떻게 섞고, 어떻게 깊이 쌓나?</span></span></a></li>
+<li data-id="02"><a href="weeks/02-training.html"><span class="n">2</span><span class="t"><b>토크나이저, 데이터, 학습</b><span class="q">학습이 터지지 않게 하려면 무엇이 필요한가?</span></span></a></li>
+<li data-id="03"><a href="weeks/03-gpt-small.html"><span class="n">3</span><span class="t"><b>GPT small 학습, 평가, 추론</b><span class="q">처음부터 학습한 모델은 얼마나 좋은가?</span></span></a></li>
+<li data-id="04"><a href="weeks/04-llama.html"><span class="n">4</span><span class="t"><b>LLaMA, GQA</b><span class="q">같은 계산으로 더 잘 배우려면 무엇을 바꾸나?</span></span></a></li>
+<li data-id="05"><a href="weeks/05-chinchilla-mixtral.html"><span class="n">5</span><span class="t"><b>Chinchilla, Mixtral</b><span class="q">정해진 계산을 어디에 써야 하나?</span></span></a></li>
+<li data-id="06"><a href="weeks/06-linear-attention.html"><span class="n">6</span><span class="t"><b>선형 attention, Gated DeltaNet</b><span class="q">문맥이 길어지면 기억을 얼마나, 어떻게 들고 다니나?</span></span></a></li>
+<li data-id="07"><a href="weeks/07-diffusion.html"><span class="n">7</span><span class="t"><b>LLaDA, DiffusionGemma</b><span class="q">꼭 왼쪽부터 써야 하나?</span></span></a></li>
+<li data-id="08"><a href="weeks/08-loop.html"><span class="n">8</span><span class="t"><b>Dory, 총정리</b><span class="q">같은 층을 반복해도 되나?</span></span></a></li>
+</ol>
+<script src="assets/config.js"></script>
+<script src="assets/schedule.js"></script>
+```
+
+## 구조마다 바뀌는 부품
+
+```{=html}
+<div class="parts-wrap"><table class="parts">
+  <thead><tr><th></th><th scope="col">GPT</th><th scope="col">LLaMA</th><th scope="col">Mixtral</th><th scope="col">Gated DeltaNet</th><th scope="col">LLaDA</th><th scope="col">Dory</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Norm</th><td>LayerNorm, 앞에</td><td class="new"><span>RMSNorm</span></td><td></td><td></td><td></td><td class="new"><span>L2 정규화</span></td></tr>
+    <tr><th scope="row">위치 정보</th><td>학습하는 위치 벡터</td><td class="new"><span>RoPE</span></td><td></td><td class="new" rowspan="2"><span>상태 갱신</span></td><td></td><td></td></tr>
+    <tr><th scope="row">Attention</th><td>Multi-head</td><td class="new"><span>GQA</span></td><td></td><td class="new"><span>causal mask 없음</span></td><td></td></tr>
+    <tr><th scope="row">FFN</th><td>GELU FFN</td><td class="new"><span>SwiGLU</span></td><td class="new"><span>router + expert</span></td><td></td><td></td><td></td></tr>
+    <tr><th scope="row">층 쌓기</th><td>한 번씩 지남</td><td></td><td></td><td></td><td></td><td class="new"><span>가운데 층 반복</span></td></tr>
+    <tr><th scope="row">생성 순서</th><td>왼쪽부터</td><td></td><td></td><td></td><td class="new"><span>가린 곳 채우기</span></td><td></td></tr>
+  </tbody>
+</table></div>
+```
+
+[LLaMA는 GPT와, 나머지는 LLaMA와 견준다. <mark>칠한 곳</mark>만 바뀌고, 빈칸은 견준 구조 그대로다.]{.small-note}[표가 잘리면 옆으로 밀어서 본다.]{.small-note .narrow-only}

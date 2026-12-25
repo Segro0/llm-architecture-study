@@ -1,0 +1,5 @@
+name = "llm-study-auth"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# 대시보드에서 넣은 GITHUB_CLIENT_ID, SITE_ORIGIN이 wrangler deploy 때 지워지지 않게 한다
+keep_vars = true

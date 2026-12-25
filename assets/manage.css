@@ -1,0 +1,75 @@
+/* 내 과제 화면. 색은 styles.css의 --ink, --muted, --rule, --wash를 쓴다. */
+#mgr [hidden] { display: none !important; }
+#mgr h2 { margin-top: 2rem; }
+#mgr h3 { margin: 2rem 0 .6rem; font-size: 1rem; font-weight: 650; }
+#mgr label { display: block; margin-bottom: .9rem; font-weight: 600; font-size: .9375rem; }
+#mgr label > input, #mgr label > select, #mgr label > textarea { margin-top: .35rem; font-weight: 400; font-size: 16px; }
+#mgr .btn { min-height: 40px; }
+#mgr .btn-sm { min-height: 32px; }
+#mgr details { margin: .75rem 0; }
+#mgr summary { cursor: pointer; font-weight: 600; }
+#mgr details ol { margin: .75rem 0 1rem; padding-left: 1.25rem; }
+
+.mgr-banner { background: var(--wash); color: var(--muted); padding: .75rem 1rem; border-radius: 8px; font-size: .9375rem; }
+.mgr-bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .25rem 0 1rem; border-bottom: 1px solid var(--rule); }
+.mgr-bar b { color: var(--ink); font-weight: 650; }
+.mgr-bar-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mgr-pick { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 1.25rem; }
+.mgr-pick label { min-width: 220px; flex: 1 1 220px; }
+.mgr-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.mgr-row .form-control { flex: 1 1 240px; }
+#mgr .mgr-check { font-weight: 400; margin-top: .6rem; }
+.mgr-dim { color: var(--muted); }
+.mgr-small { font-size: .875rem; margin: .6rem 0 0; }
+.mgr-rule { margin-top: .75rem; }
+.mgr-empty { padding: 1rem 1.25rem; background: var(--wash); border-radius: 10px; }
+.mgr-empty p { margin: 0; }
+.mgr-empty .btn { margin-top: .75rem; }
+
+.mgr-expect ul { list-style: none; padding: 0 !important; margin: .25rem 0 .5rem; }
+.mgr-expect li { padding: .4rem .25rem; border-bottom: 1px solid var(--rule); }
+.mgr-expect li code { font-size: .9rem; background: none; padding: 0; }
+.mgr-warn { margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid #b42318; border-radius: 10px; }
+.mgr-warn ul { margin: .5rem 0; padding-left: 1.25rem; font-size: .9375rem; }
+.mgr-warn p { margin: 0 0 .25rem; }
+.quarto-dark .mgr-warn { border-color: #ff8a80; }
+
+.mgr-table { width: 100%; border-collapse: collapse; }
+.mgr-table td { padding: .5rem .25rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.mgr-table td:first-child { font-family: var(--bs-font-monospace, monospace); font-size: .9rem; word-break: break-all; }
+.mgr-act { text-align: right; white-space: nowrap; }
+.mgr-act .btn { margin-left: .35rem; }
+
+.mgr-drop { margin-top: .75rem; padding: 1.25rem 1rem; border: 1.5px dashed var(--rule-strong); border-radius: 10px; text-align: center; }
+.mgr-drop p:first-child { margin-bottom: .6rem; color: var(--muted); }
+.mgr-drop .btn { margin: .2rem; }
+#mgr .mgr-drop label.btn { display: inline-block; margin-bottom: .2rem; font-weight: 600; font-size: 1rem; }
+.mgr-over { border-color: var(--ink); background: var(--wash); }
+
+.mgr-editor { margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--rule); border-radius: 10px; }
+#mgr .mgr-editor h3 { margin-top: .25rem; }
+#mgr-ed-text { font-family: var(--bs-font-monospace, monospace); font-size: 14px; min-height: 340px; tab-size: 4; white-space: pre; margin-bottom: .75rem; }
+
+.mgr-danger { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+#mgr-app .mgr-status { position: sticky; bottom: 0; margin: 1rem 0 0; padding: .75rem 1rem; background: var(--bs-body-bg, #fff); border-top: 2px solid currentColor; font-weight: 500; z-index: 5; }
+.mgr-status:empty { display: none; }
+.mgr-ok { color: #1f7a3d; }
+.mgr-err { color: #b42318; }
+.quarto-dark .mgr-ok { color: #6fd08f; }
+.quarto-dark .mgr-err { color: #ff8a80; }
+
+/* 제출 현황 (운영자) */
+.mgr-board-wrap { position: relative; overflow-x: auto; margin: .75rem 0 .5rem; }
+.mgr-board { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.mgr-board th, .mgr-board td { padding: .45rem .4rem; border-bottom: 1px solid var(--rule); text-align: center; white-space: nowrap; vertical-align: middle; }
+.mgr-board thead th { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.mgr-board thead th:nth-child(-n+2), .mgr-board td.mgr-board-name, .mgr-board td.mgr-board-id, .mgr-board tfoot th { text-align: left; }
+.mgr-board td.mgr-board-name { min-width: 8.5rem; padding-left: 0; }
+#mgr .mgr-board input.form-control-sm { min-height: 32px; font-size: 15px; padding: .2rem .5rem; }
+.mgr-board td.mgr-board-id { font-family: var(--bs-font-monospace, monospace); font-size: .85rem; color: var(--muted); }
+.mgr-board td.yes a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.mgr-board td.yes a:hover, .mgr-board td.yes a:focus-visible { text-decoration: underline; }
+.mgr-board td span[aria-hidden] { color: var(--muted); }
+.mgr-board .now { background: var(--wash); }
+.mgr-board thead th.now { color: var(--ink); }
+.mgr-board tfoot th, .mgr-board tfoot td { border-bottom: 0; font-size: .8125rem; font-weight: 500; color: var(--muted); }

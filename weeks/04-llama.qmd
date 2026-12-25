@@ -1,0 +1,54 @@
+---
+title: "LLaMA, GQA"
+pagetitle: "4주차 LLaMA, GQA"
+subtitle: "같은 계산으로 더 잘 배우려면 무엇을 바꾸나?"
+description: "4주차"
+listing:
+  id: submissions
+  contents: "../submissions/04/*/index.md"
+  type: table
+  fields: [title, description]
+  sort: [order, title]
+  filter-ui: false
+  sort-ui: false
+  field-display-names:
+    title: "올린 사람"
+    description: "한 줄"
+---
+
+## 읽어 올 것
+
+- [LLaMA](https://arxiv.org/abs/2302.13971) 2절 (데이터, 구조, 옵티마이저)
+- [GQA](https://arxiv.org/abs/2305.13245) 2.2절
+
+## 과제
+
+::: {.hw}
+[기준 모델에 RMSNorm, SwiGLU, RoPE, GQA를 넣어 LLaMA 구조로 바꾼다. 작은 설정(예: 2층, 크기 64)에서 KV head 수를 head 수와 같게 하면 multi-head와 같은지, q와 k의 내적이 위치 차이에만 달라지는지 시험한다.]{.hw-task}
+
+[다음 모임 전까지 올린다.]{.hw-due}
+
+[올릴 파일]{.hw-opt}
+
+- `model.py`
+- `test_llama.py`
+- 보고서 `.md`. [보고서 틀 내려받기](../assets/templates/report-04.md){download="report.md"}
+
+[파일 이름은 바꿔도 된다.]{.small-note}
+
+[선택]{.hw-opt}
+
+- SwiGLU의 숨은 크기를 어떻게 잡아야 GELU FFN과 파라미터 수가 같아지는지 계산하기
+
+[과제 올리기·고치기](../manage.html?week=04){.btn .btn-primary} [참고 코드 보기](../submissions/04/reference/index.html){.btn .btn-outline-primary}
+:::
+
+
+## 올라온 과제
+
+::: {#submissions}
+:::
+
+```{=html}
+<nav class="wk-nav" aria-label="다른 주"><a class="prev" href="03-gpt-small.html"><span>이전 주</span><b>3주차 GPT small 학습, 평가, 추론</b></a><a class="next" href="05-chinchilla-mixtral.html"><span>다음 주</span><b>5주차 Chinchilla, Mixtral</b></a></nav>
+```

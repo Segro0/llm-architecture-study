@@ -1,0 +1,105 @@
+/* 색 다섯 가지. 노란색은 한 가지 뜻으로만 쓴다: 그 구조에서 바뀌는 부분. */
+:root { --ink: #1c1e21; --muted: #62676e; --rule: #e4e6e9; --rule-strong: #c9cdd2; --wash: #f5f6f7; --paper: #ffffff; --mark: #ffd833; --on-mark: #1c1e21; }
+body.quarto-dark { --ink: #e4e6e9; --muted: #9ba1a8; --rule: #2d3034; --rule-strong: #484c52; --wash: #1f2124; --paper: #16171a; --mark: #f2c91d; }
+
+body { word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+main.content { padding-bottom: 4rem; }
+
+/* 링크: 글자색 그대로, 밑줄만 옅게 */
+main a:not(.btn) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--rule-strong); }
+main a:not(.btn):hover { text-decoration-color: currentColor; }
+
+/* 메뉴 막대 */
+.navbar { border-bottom: 1px solid var(--rule); box-shadow: none; }
+.navbar .navbar-title { font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.navbar .nav-link { font-weight: 500; }
+.navbar .nav-link.active, .navbar .nav-link:hover { color: var(--ink); }
+.dropdown-menu { border-color: var(--rule); box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+.dropdown-item { font-size: .9375rem; padding: .4rem 1rem; }
+
+/* 제목과 글자 크기 */
+#title-block-header { margin: 3rem 0 2.25rem; }
+#title-block-header .title { font-size: 2.4rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; margin: 0; }
+#title-block-header .subtitle { font-size: 1.125rem; color: var(--muted); font-weight: 400; margin-top: .75rem; line-height: 1.6; }
+#title-block-header .description { color: var(--muted); font-size: .9375rem; margin-top: 1.25rem; }
+#title-block-header .description p { margin: 0; }
+.narrow-only { display: none; }
+@media (max-width: 760px) { .narrow-only { display: block; margin-top: .25rem; } }
+main.content h2 { font-size: 1.2rem; font-weight: 650; letter-spacing: -.01em; border: 0; padding: 0; margin: 3rem 0 .9rem; }
+main.content h3 { font-size: 1rem; font-weight: 650; margin: 2rem 0 .6rem; }
+main.content ul, main.content ol { padding-left: 1.25rem; }
+main.content li + li { margin-top: .2rem; }
+.small-note { color: var(--muted); font-size: .9375rem; }
+code { font-size: .9em; }
+div.sourceCode { border: 0; border-radius: 10px; }
+
+/* 버튼 */
+.btn { letter-spacing: -.005em; }
+.btn-outline-primary { border-color: var(--rule-strong); }
+
+/* 일정: 홈의 주차 목록 */
+.sched { list-style: none; padding: 0 !important; margin: 1rem 0 .75rem; border-top: 1px solid var(--rule); }
+main.content .sched li { margin: 0; border-bottom: 1px solid var(--rule); }
+.sched a, .sched .row { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0 .75rem; align-items: baseline; padding: .9rem .5rem; color: inherit; text-decoration: none !important; }
+.sched a:hover { background: var(--wash); }
+.sched a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.sched .n { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sched .t b { display: block; font-weight: 650; }
+.sched .q { display: block; color: var(--muted); font-size: .9375rem; line-height: 1.55; margin-top: .1rem; }
+.sched li.now { box-shadow: inset 3px 0 0 var(--ink); }
+.sched li.done .t b { color: var(--muted); font-weight: 500; }
+.sched .tag { display: inline-block; margin-left: .5rem; padding: 0 .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.6rem; vertical-align: .1em; color: var(--muted); border: 1px solid var(--rule-strong); }
+.sched li.now .tag { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* 운영자에게만 보이는 일정 버튼 */
+.sched.editing li { display: flex; align-items: center; gap: .5rem; }
+.sched.editing li > a { flex: 1 1 auto; min-width: 0; }
+.sched.editing .sched-set { flex: 0 0 auto; margin-right: .5rem; }
+.sched-admin { margin: 1rem 0 .25rem; padding: .9rem 1.1rem; background: var(--wash); border-radius: 10px; font-size: .9375rem; }
+.sched-admin p { margin: 0; color: var(--muted); }
+.sched-admin-row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.sched-admin .sched-msg { margin-top: .5rem; font-weight: 500; }
+.sched-admin .sched-msg:empty { display: none; }
+.sched-ok { color: #1f7a3d !important; }
+.sched-err { color: #b42318 !important; }
+.quarto-dark .sched-ok { color: #6fd08f !important; }
+.quarto-dark .sched-err { color: #ff8a80 !important; }
+@media (max-width: 520px) { .sched a, .sched .row { grid-template-columns: 1.4rem 1fr; gap: 0 .6rem; padding: .85rem .25rem; } }
+
+/* 구조마다 바뀌는 부품: 바뀐 칸만 형광펜처럼 칠한다 */
+.parts-wrap { overflow-x: auto; margin: 1.25rem 0 .75rem; }
+.parts { width: 100%; min-width: 700px; border-collapse: collapse; table-layout: fixed; font-size: .875rem; line-height: 1.4; }
+.parts th, .parts td { padding: .6rem .5rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--rule); overflow-wrap: normal; }
+.parts thead th { vertical-align: bottom; color: var(--ink); font-weight: 650; font-size: .875rem; border-bottom-color: var(--rule-strong); }
+.parts tbody th { color: var(--muted); font-weight: 400; width: 5.25rem; }
+.parts td.new span { background: var(--mark); color: var(--on-mark); font-weight: 600; padding: .15rem .35rem; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark { background: var(--mark); color: var(--on-mark); padding: .05rem .3rem; border-radius: 3px; }
+
+/* 과제 칸 */
+.hw { background: var(--wash); border-radius: 12px; padding: 1.25rem 1.5rem 1.5rem; margin: 1rem 0; }
+.hw > :last-child { margin-bottom: 0; }
+.hw .hw-task { font-size: 1.0625rem; font-weight: 650; display: block; line-height: 1.6; }
+.hw .hw-due { color: var(--muted); }
+.hw .hw-opt { color: var(--muted); font-size: .9375rem; margin-bottom: .25rem; }
+.hw p:has(> .hw-opt) { margin-bottom: .35rem; }
+.hw ul { margin-bottom: 1.25rem; }
+.hw .btn { margin: .25rem .4rem .25rem 0; }
+.empty-note { color: var(--muted); }
+
+/* 올라온 과제 목록 */
+.quarto-listing table { font-size: .9375rem; }
+.quarto-listing table thead th { color: var(--muted); font-weight: 500; font-size: .8125rem; border-bottom: 1px solid var(--rule-strong); }
+.quarto-listing table td { border-bottom: 1px solid var(--rule); padding: .65rem .5rem; }
+.quarto-listing table td a { font-weight: 600; }
+
+/* 이전 주, 다음 주 */
+.wk-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.wk-nav a { text-decoration: none !important; max-width: 48%; }
+.wk-nav a span { display: block; color: var(--muted); font-size: .8125rem; }
+.wk-nav a b { font-weight: 600; }
+.wk-nav a:hover b { text-decoration: underline; text-underline-offset: .22em; }
+.wk-nav .next { margin-left: auto; text-align: right; }
+
+/* 과제 페이지: 위의 '몇 주차' 링크, 내 과제일 때만 보이는 고치기 링크 */
+.crumb { margin: 2.5rem 0 -2rem; color: var(--muted); font-size: .9375rem; }
+a.manage-link { display: none; }
+a.manage-link.show { display: inline-block; margin-bottom: .5rem; font-size: .9375rem; }

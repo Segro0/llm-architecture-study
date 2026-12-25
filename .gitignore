@@ -1,0 +1,16 @@
+/.quarto/
+/_site/
+__pycache__/
+.ipynb_checkpoints/
+# 데이터와 가중치는 올리지 않는다
+data/
+checkpoints/
+wandb/
+# 비밀 값은 올리지 않는다 (Cloudflare 로컬 시험용 파일 포함)
+.dev.vars
+.env
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin

@@ -1,0 +1,12 @@
+toc: false
+
+# 페이지 아래 댓글(giscus). 켜려면 https://giscus.app 의 안내대로 repo-id와 category-id를 받아 넣고 아래 # 를 지운다.
+# comments:
+#   giscus:
+#     repo: Segro0/llm-architecture-study
+#     repo-id: "여기에"
+#     category: "Comments"
+#     category-id: "여기에"
+#     mapping: pathname
+#     reactions-enabled: true
+#     loading: lazy
