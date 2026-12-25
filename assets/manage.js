@@ -666,7 +666,10 @@
   function removeAll() {
     guard(async () => {
       const files = await listDir(dir());
-      await commit(files.map((f) => ({ path: f.path, del: true })), msg('과제 모두 지움'));
+      // 주 페이지의 '참고 코드 보기'가 참고 코드의 index.md를 가리키니, 지우지 않고 처음 상태로 돌린다.
+      const changes = files.filter((f) => !(isRef() && f.name === 'index.md')).map((f) => ({ path: f.path, del: true }));
+      if (isRef()) changes.push({ path: `${dir()}/index.md`, b64: b64FromText(buildIndex({}, [], S.week, S.folder, S.login)) });
+      await commit(changes, msg('과제 모두 지움'));
       await load();
     }, '이 주 과제를 모두 지웠다.');
   }
