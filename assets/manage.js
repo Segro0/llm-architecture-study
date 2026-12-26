@@ -31,6 +31,7 @@
   const XK = 'llm-study-until'; // 로그인이 끝나는 때 (밀리초). 다른 페이지도 이 값을 본다
   const HOURS = 3;
   const NK = 'llm-study-names'; // 제출 현황의 이름 칸. 운영자 브라우저에만 둔다
+  const LK = 'llm-study-login'; // 이 탭에서 로그인 버튼을 눌렀다는 표시
   const FENCE = '``````';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -181,7 +182,8 @@
       const head = ref.object.sha;
       const base = await api('GET', git(`commits/${head}`));
       const tree = await api('POST', git('trees'), { base_tree: base.tree.sha, tree: entries });
-      const made = await api('POST', git('commits'), { message, tree: tree.sha, parents: [head] });
+      // 작성자를 적지 않으면 GitHub 설정에 따라 그 사람의 실제 메일이 공개 커밋에 남는다.
+      const made = await api('POST', git('commits'), { message, tree: tree.sha, parents: [head], author: S.author });
       try {
         await api('PATCH', git(headRef()), { sha: made.sha, force: false });
         return made.sha;
@@ -413,6 +415,7 @@
       const repo = await api('GET', `/repos/${C.owner}/${C.repo}`);
       const perm = repo.permissions || {};
       S.login = user.login;
+      S.author = { name: user.login, email: `${user.id ? `${user.id}+` : ''}${user.login}@users.noreply.github.com` };
       S.admin = !!perm.admin;
       $('mgr-who').textContent = S.login;
       if (!perm.push) {
@@ -422,7 +425,7 @@
         return;
       }
       $('mgr-work').hidden = false;
-      tokenStore.setUser({ login: S.login, admin: S.admin });
+      tokenStore.setUser({ login: S.login, admin: S.admin, id: user.id });
       const sel = $('mgr-folder');
       sel.textContent = '';
       sel.append(new Option(`내 과제 (${S.login})`, S.login));
@@ -892,6 +895,7 @@
     $('mgr-logout').addEventListener('click', () => { tokenStore.clear(); token = ''; showLogin('로그아웃했다.'); });
     $('mgr-oauth').addEventListener('click', () => {
       const back = location.href.split('#')[0];
+      try { safe('sessionStorage').setItem(LK, '1'); } catch (e) { /* 무시 */ }
       location.href = `${C.authUrl.replace(/\/$/, '')}/login?return=${encodeURIComponent(back)}`;
     });
     $('mgr-token-link').href = 'https://github.com/settings/tokens/new?description=LLM%20%EC%8A%A4%ED%84%B0%EB%94%94%20%EC%82%AC%EC%9D%B4%ED%8A%B8&scopes=public_repo';
@@ -907,9 +911,14 @@
     // 로그인 중계에서 돌아왔을 때: 주소의 #gh_token=을 읽고 바로 지운다.
     const h = location.hash.match(/gh_token=([^&]+)/);
     const herr = location.hash.match(/gh_error=([^&]+)/);
+    // 이 탭에서 로그인 버튼을 누르지 않았다면 받지 않는다. 남이 만든 링크로 그 사람이 되는 것을 막는다.
+    let stray = false;
     if (h || herr) {
       try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* 무시 */ }
-      if (h) tokenStore.set(decodeURIComponent(h[1]));
+      let asked = false;
+      try { asked = safe('sessionStorage').getItem(LK) === '1'; safe('sessionStorage').removeItem(LK); } catch (e) { /* 무시 */ }
+      if (h && asked) tokenStore.set(decodeURIComponent(h[1]));
+      stray = !!h && !asked;
     }
 
     if (C.demo) {
@@ -927,6 +936,7 @@
     }
     token = tokenStore.get();
     if (token) enter();
+    else if (stray) showLogin('이 탭에서 시작한 로그인이 아니다. 로그인 버튼을 눌러 다시 로그인한다.');
     else showLogin(herr ? `로그인하지 못했다: ${decodeURIComponent(herr[1])}` : tokenStore.expired ? EXPIRED : '');
   }
 

@@ -109,10 +109,12 @@
     busy = true; paint(state); say('저장하는 중이다.');
     try {
       const content = btoa(`${JSON.stringify({ current: cur }, null, 2)}\n`);
+      // 작성자를 적지 않으면 GitHub 설정에 따라 실제 메일이 공개 커밋에 남는다.
+      const who = { name: user.login, email: `${user.id ? `${user.id}+` : ''}${user.login}@users.noreply.github.com` };
       // 같은 때 다른 저장이 끼어들면 GitHub이 409로 거절한다. 최신 sha로 몇 번 다시 해 본다.
       for (let attempt = 0; ; attempt += 1) {
         const { sha } = await current();
-        const body = Object.assign({ message: `일정: ${label(cur)}`, content, branch: C.branch }, sha ? { sha } : {});
+        const body = Object.assign({ message: `일정: ${label(cur)}`, content, branch: C.branch, author: who, committer: who }, sha ? { sha } : {});
         const w = await fetch(api, { method: 'PUT', headers: Object.assign(headers(), { 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
         if (w.ok) break;
         if (w.status !== 409 || attempt >= 3) throw Object.assign(new Error(String(w.status)), { status: w.status });
