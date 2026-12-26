@@ -19,15 +19,15 @@
 
 로그인에는 GitHub App을 쓴다. GitHub App으로 받은 로그인은 이 저장소에만 쓸 수 있다. (OAuth App을 쓰면 참가자의 모든 공개 저장소에 쓰기 권한이 생기므로 쓰지 않는다.)
 
-1. **Cloudflare Worker 만들기.** Cloudflare 대시보드에서 **Workers & Pages → Create → Worker**로 만든다. 이름은 예를 들어 `llm-study-auth`. **Edit code**에서 `auth-worker/worker.js` 내용을 붙여 넣고 **Deploy**를 누른다. 주소(`https://llm-study-auth.계정.workers.dev`)를 적어 둔다.
+1. **Cloudflare Worker 만들기.** Cloudflare 대시보드에서 **Workers & Pages → Create application → Hello World**로 만든다. 이름은 예를 들어 `llm-study-auth`. **Edit code**에서 `auth-worker/worker.js` 내용을 붙여 넣고 **Deploy**를 누른다. 주소(`https://llm-study-auth.내이름.workers.dev`)를 적어 둔다. `내이름` 부분은 **Workers & Pages → Your subdomain → Change**에서 바꾼다. 이 주소는 공개되니 메일 아이디처럼 드러내기 싫은 이름은 먼저 바꾼다. Worker의 **Access**(Cloudflare Access)는 켜지 않는다. 켜면 참가자가 로그인하지 못한다.
 2. **GitHub App 만들기.** GitHub **Settings → Developer settings → GitHub Apps → New GitHub App**.
-   - GitHub App name: 아무 이름 (예: `LLM 스터디 사이트`)
+   - GitHub App name: 아무 이름 (예: `llm-study-segro0`)
    - Homepage URL: 사이트 주소
-   - Callback URL: `Worker 주소/callback`
+   - Callback URL(화면에는 redirect URL로 나오기도 한다): `Worker 주소/callback`
    - Webhook: **Active**를 끈다.
    - Permissions → Repository permissions → **Contents: Read and write**. 나머지는 그대로 둔다.
    - Where can this GitHub App be installed?: **Any account**. 'Only on this account'로 만들면 참가자가 로그인 승인을 못 할 수 있다. 앱은 아래 3번에서 이 저장소에만 설치하므로, 참가자의 로그인은 다른 저장소를 건드리지 못한다.
-   - 만든 뒤 화면의 **Client ID**를 적어 두고, **Generate a new client secret**을 눌러 나온 값을 적어 둔다.
+   - 만든 뒤 화면의 **Client ID**를 적어 두고, **Generate a new client secret**을 눌러 나온 값을 적어 둔다. 필요한 것은 client secret이다. private key(`.pem` 파일)는 쓰지 않으니 만들지 않는다.
 3. **이 저장소에 설치하기.** 앱 화면 왼쪽의 **Install App → Install → Only select repositories**에서 이 저장소 하나만 고른다.
 4. **Worker에 값 넣기.** Worker의 **Settings → Variables and Secrets**에 세 가지를 넣고 다시 Deploy한다.
    - `GITHUB_CLIENT_ID`: GitHub App의 Client ID

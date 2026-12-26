@@ -6,5 +6,5 @@ window.STUDY_CONFIG = {
   owner: '',
   repo: '',
   branch: 'main',
-  authUrl: '',
+  authUrl: 'https://llm-study-auth.segro0.workers.dev',
 };
