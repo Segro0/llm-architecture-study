@@ -27,7 +27,7 @@
    - Webhook: **Active**를 끈다.
    - Permissions → Repository permissions → **Contents: Read and write**. 나머지는 그대로 둔다.
    - Where can this GitHub App be installed?: **Any account**. 'Only on this account'로 만들면 참가자가 로그인 승인을 못 할 수 있다. 앱은 아래 3번에서 이 저장소에만 설치하므로, 참가자의 로그인은 다른 저장소를 건드리지 못한다.
-   - 만든 뒤 화면의 **Client ID**를 적어 두고, **Generate a new client secret**을 눌러 나온 값을 적어 둔다. 필요한 것은 client secret이다. private key(`.pem` 파일)는 쓰지 않으니 만들지 않는다.
+   - 만든 뒤 화면의 **Client ID**를 적어 두고, **Generate a new client secret**을 눌러 나온 값을 적어 둔다.
 3. **이 저장소에 설치하기.** 앱 화면 왼쪽의 **Install App → Install → Only select repositories**에서 이 저장소 하나만 고른다.
 4. **Worker에 값 넣기.** Worker의 **Settings → Variables and Secrets**에 세 가지를 넣고 다시 Deploy한다.
    - `GITHUB_CLIENT_ID`: GitHub App의 Client ID

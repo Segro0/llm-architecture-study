@@ -42,6 +42,7 @@ listing:
 
 - γ를 1로 두면 DeltaNet과 같은지 시험하기
 - 청크 단위로 나눠 계산하는 형태도 짜서 출력이 같은지 보기
+- [Context Language Models](https://arxiv.org/abs/2609.37725) 4.1절 훑어보기 (모델이 자기 문맥을 파일처럼 직접 고친다)
 
 [과제 올리기·고치기](../manage.html?week=06){.btn .btn-primary} [참고 코드 보기](../submissions/06/reference/index.html){.btn .btn-outline-primary}
 :::

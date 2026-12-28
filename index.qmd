@@ -23,6 +23,16 @@ html-table-processing: none
 <script src="assets/schedule.js"></script>
 ```
 
+## 처음이라면
+
+1. GitHub 계정을 만든다. 이미 있으면 그대로 쓴다.
+2. 운영자에게 GitHub ID를 알린다.
+3. 메일로 온 저장소 초대를 수락한다.
+4. [내 과제](manage.qmd)에서 **GitHub으로 로그인**을 누른다. 처음이면 GitHub이 묻는 화면에서 **Authorize**를 누른다.
+5. 주차를 고르고 파일을 올린다. 참고 코드가 있는 주는 **참고 코드 가져오기**로 시작할 수 있다.
+
+[이 사이트는 누구나 볼 수 있다. 데이터, 가중치, API 키, 연구실 내부 코드는 올리지 않는다.]{.small-note}
+
 ## 구조마다 바뀌는 부품
 
 ```{=html}

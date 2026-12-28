@@ -10,13 +10,8 @@
     window.STUDY_CONFIG || {}
   );
 
-  // 주차 목록은 assets/weeks.js에서 읽는다.
-  const WEEKS = (Array.isArray(window.STUDY_WEEKS) && window.STUDY_WEEKS.length ? window.STUDY_WEEKS : [
-    { id: '01', name: 'GPT', files: [] }, { id: '02', name: '토크나이저, 데이터, 학습', files: [] },
-    { id: '03', name: 'GPT small 학습, 평가, 추론', files: [] }, { id: '04', name: 'LLaMA, GQA', files: [] },
-    { id: '05', name: 'Chinchilla, Mixtral', files: [] }, { id: '06', name: '선형 attention, Gated DeltaNet', files: [] },
-    { id: '07', name: 'LLaDA, DiffusionGemma', files: [] }, { id: '08', name: 'Dory, 총정리', files: [] },
-  ]);
+  // 주차 목록은 assets/weeks.js에 있다. manage.qmd가 이 파일보다 먼저 불러온다.
+  const WEEKS = window.STUDY_WEEKS;
   const CODE = { py: 'python', json: 'json', txt: 'text' };
   const REPORT = new Set(['md']);
   const IMG = new Set(['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp']);

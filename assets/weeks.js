@@ -1,5 +1,5 @@
 // 주차 이름과 그 주에 올릴 파일. 여기서 바꾸면 weeks/의 페이지도 함께 고친다.
-// 주차 이름은 index.qmd, _quarto.yml, site.html, assets/manage.js, assets/templates/에도 적혀 있다.
+// 주차 이름은 index.qmd, _quarto.yml, assets/templates/에도 적혀 있다.
 window.STUDY_WEEKS = [
  {
   "id": "01",
