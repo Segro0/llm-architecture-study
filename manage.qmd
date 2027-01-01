@@ -91,7 +91,6 @@ html-table-processing: none
       <h2 id="mgr-writer-title"></h2>
       <p class="mgr-links"><a id="mgr-writer-back">주차 페이지로</a><a id="mgr-writer-view" hidden>사이트에서 보기</a></p>
       <p id="mgr-draft" class="mgr-banner" hidden><span id="mgr-draft-text"></span> <button type="button" id="mgr-draft-drop" class="btn btn-sm btn-outline-secondary">저장된 내용으로 되돌리기</button></p>
-      <label>확인 시험 <select id="mgr-status-sel" class="form-select"></select></label>
       <div id="mgr-guide" class="mgr-guide" hidden>
         <p><b>이번 보고서에 담을 것</b></p>
         <ul id="mgr-guide-list"></ul>

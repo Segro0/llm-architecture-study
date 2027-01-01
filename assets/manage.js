@@ -18,7 +18,6 @@
   const LINK = new Set(['csv']);
   const JOB = new Set(['sh', 'bash', 'yaml', 'yml', 'toml']);
   const TYPES = '코드(.py .json .txt), 그림(.png .jpg .gif .svg .webp), .csv';
-  const STATUS = ['통과', '일부만 통과', '못 함', '아직 안 돌려 봄'];
   const MAX = 1024 * 1024;
   const MAX_REPORT = 300 * 1024;
   const TK = 'llm-study-token';
@@ -295,15 +294,12 @@
     const links = names.filter((n) => kind(n) === 'link');
     const back = `../../../manage.html?week=${week}${ref ? '&folder=reference' : ''}`;
     const out = ['---', `title: ${q(ref ? '참고 코드' : login)}`];
-    if (ref) out.push(`description: ${q(escLine(f.desc) || '이번 주 과제의 출발점')}`);
-    out.push(ref ? 'order: 0' : `status: ${q(f.status || STATUS[3])}`);
+    if (ref) out.push(`description: ${q(escLine(f.desc) || '이번 주 과제의 출발점')}`, 'order: 0');
     const edit = ref ? `[참고 코드 고치기](${back}){.manage-link}` : `[보고서 고치기](${back}&view=report){.manage-link} [파일 고치기](${back}){.manage-link}`;
     out.push('---', '', edit, '');
     if (ref) {
       if (f.note && f.note.trim()) out.push(esc(f.note), '');
       else if (!names.length) out.push(NOT_YET, '');
-    } else {
-      out.push('## 확인 시험', '', esc(f.status || STATUS[3]), '');
     }
     // 보고서(.md)는 그 글이 그대로 이 페이지의 본문이 된다.
     for (const n of mds) out.push(`{{< include ${n} >}}`, '');
@@ -338,7 +334,6 @@
     const note = unesc(top.filter((l) => !l.includes('{.manage-link}')).join('\n'));
     return {
       desc: unesc(fm.description || ''),
-      status: String(fm.status || ''),
       note: note === NOT_YET ? '' : note,
     };
   }
@@ -369,7 +364,7 @@
 
   // ---------- 화면 상태 ----------
   // 주차와 폴더는 들어온 주소(?week=02&folder=reference)로 정해지고 화면에서 바꾸지 않는다.
-  const S = { login: '', admin: false, week: '', folder: '', files: [], indexText: '', info: { desc: '', status: STATUS[3], note: '' }, report: null, busy: false, view: 'weeks' };
+  const S = { login: '', admin: false, week: '', folder: '', files: [], indexText: '', info: { desc: '', note: '' }, report: null, busy: false, view: 'weeks' };
   const dir = () => `submissions/${S.week}/${S.folder}`;
   const isRef = () => S.folder === 'reference';
   const week = () => WEEKS.find((x) => x.id === S.week);
@@ -475,7 +470,6 @@
 
   // ---------- 불러오기와 그리기 ----------
   function fillInfo() {
-    $('mgr-status-sel').value = S.info.status;
     $('mgr-note').value = S.info.note;
   }
 
@@ -483,8 +477,8 @@
     S.files = await listDir(dir());
     const idx = S.files.find((x) => x.name === 'index.md');
     S.indexText = idx ? textFromB64((await readFile(idx.path)).content) : '';
-    const f = S.indexText ? parseIndex(S.indexText) : { desc: '', status: '', note: '' };
-    S.info = { desc: f.desc, status: STATUS.includes(f.status) ? f.status : STATUS[3], note: f.note };
+    const f = S.indexText ? parseIndex(S.indexText) : { desc: '', note: '' };
+    S.info = { desc: f.desc, note: f.note };
     fillInfo();
     // 보고서와 거기에 넣은 그림은 '파일 올리기' 화면에서 다루지 않는다.
     const md = isRef() ? '' : reportName(S.files);
@@ -582,7 +576,6 @@
   // ---------- 쓰기 ----------
   const formFields = () => ({
     desc: S.info.desc,
-    status: $('mgr-status-sel').value,
     note: $('mgr-note').value,
   });
 
@@ -709,9 +702,8 @@
     if (S.view !== 'writer' || !S.report) return;
     const { sha, saved, start } = S.report;
     const text = area().value;
-    const status = $('mgr-status-sel').value;
-    if (composeReport(text, start) === composeReport(saved, start) && status === S.info.status) return dropDraft();
-    try { localStorage.setItem(draftKey(), JSON.stringify({ base: sha, status, text })); } catch (e) { /* 무시 */ }
+    if (composeReport(text, start) === composeReport(saved, start)) return dropDraft();
+    try { localStorage.setItem(draftKey(), JSON.stringify({ base: sha, text })); } catch (e) { /* 무시 */ }
   }
 
   function setTab(preview) {
@@ -789,7 +781,6 @@
       renderGuide(tpl.guide);
       fillBox(draft ? draft.text : saved);
       if (draft) {
-        if (STATUS.includes(draft.status)) $('mgr-status-sel').value = draft.status;
         $('mgr-draft-text').textContent = draft.base === S.report.sha
           ? '저장하지 않고 남아 있던 글을 불러왔습니다.'
           : '저장하지 않고 남아 있던 글을 불러왔습니다. 그 사이 저장된 보고서가 바뀌었으니 확인해 주세요.';
@@ -851,10 +842,8 @@
       say('저장하고 있습니다.');
       const files = await listDir(dir());
       const cur = files.find((x) => x.name === name);
-      if (!c.text && cur) throw new Error('보고서가 비어 있습니다. 보고서를 지우려면 아래 ‘보고서 지우기’를 눌러 주세요.');
-      const changes = c.text ? [{ path: `${dir()}/${name}`, b64: b64FromText(c.text) }] : [];
-      changes.push(indexChange(c.text ? [...names(files), name] : names(files)));
-      await commit(changes, msg(c.text ? '보고서 저장' : '정보 저장'));
+      if (!c.text) throw new Error(cur ? '보고서가 비어 있습니다. 보고서를 지우려면 아래 ‘보고서 지우기’를 눌러 주세요.' : '아직 쓴 글이 없습니다.');
+      await commit([{ path: `${dir()}/${name}`, b64: b64FromText(c.text) }, indexChange([...names(files), name])], msg('보고서 저장'));
       dropDraft();
       $('mgr-draft').hidden = true;
       await readFolder();
@@ -885,7 +874,6 @@
         changes.push({ path: `${dir()}/${name}`, b64: b64FromBytes(new Uint8Array(await f.arrayBuffer())) });
         added.push(name);
       }
-      // 아직 저장하지 않은 '확인 시험' 값은 올리지 않는다.
       changes.push(indexChange([...have, ...added], S.info));
       await commit(changes, msg(`그림 ${added.length}개 올림`));
       const before = target.value.slice(0, at);
@@ -1067,12 +1055,10 @@
     drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('mgr-over'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('mgr-over'));
     drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('mgr-over'); uploadFiles(e.dataTransfer.files); });
-    for (const s of STATUS) $('mgr-status-sel').append(new Option(s, s));
 
     $('mgr-report-delete').replaceWith(Object.assign(twoStep('보고서 지우기', '정말 지울까요?', removeReport), { id: 'mgr-report-delete' }));
     $('mgr-report-save').addEventListener('click', () => saveReport(false));
     $('mgr-draft-drop').addEventListener('click', discardDraft);
-    $('mgr-status-sel').addEventListener('change', keepDraft);
     $('mgr-img').addEventListener('change', (e) => {
       const files = [...e.target.files];
       e.target.value = '';
