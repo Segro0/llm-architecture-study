@@ -28,11 +28,9 @@ listing:
 ::: {.hw}
 [영상을 보시고, attention과 MLP가 각각 어떤 일을 하는지 보고서에 정리해 주세요.]{.hw-task}
 
-[다음 모임 전까지 올려 주세요.]{.hw-due}
-
 [올릴 파일]{.hw-opt}
 
-- 보고서 (아래 **보고서 작성**에서 쓰시면 됩니다)
+- 보고서
 
 [보고서 작성](../manage.html?week=03&view=report){.btn .btn-primary} [파일 올리기](../manage.html?week=03){.btn .btn-outline-primary} [참고 코드 보기](../submissions/03/reference/index.html){.btn .btn-outline-primary}
 :::

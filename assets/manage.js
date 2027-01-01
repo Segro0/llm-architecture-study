@@ -283,7 +283,7 @@
   const oneLine = (t) => String(t || '').replace(/\s+/g, ' ').trim();
   const escLine = (t) => oneLine(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // 참고 코드가 아직 없을 때 페이지에 적는 말. 운영자가 쓴 설명으로 치지 않는다.
-  const NOT_YET = '아직 준비 중입니다. 모임 전에 올려 드리겠습니다.';
+  const NOT_YET = '아직 준비 중입니다.';
 
   function buildIndex(f, files, week, folder, login) {
     const ref = folder === 'reference';
@@ -507,7 +507,6 @@
       $('mgr-title').textContent = `${weekName()} · ${isRef() ? '참고 코드' : '파일 올리기'}`;
       pageLinks('mgr-back', 'mgr-view');
       $('mgr-ref-info').hidden = !isRef();
-      $('mgr-report-note').hidden = !S.reportFiles.size;
       renderExpect();
       renderFiles();
       say('');
@@ -543,14 +542,13 @@
     p.textContent = '';
     p.hidden = isRef() || !w || !Array.isArray(w.files);
     if (p.hidden) return;
-    if (!w.files.length) { p.textContent = '이번 주는 올릴 코드가 없습니다. 보고서만 작성하시면 됩니다.'; return; }
+    if (!w.files.length) { p.textContent = '이번 주는 올릴 코드가 없습니다.'; return; }
     p.append('이번 주에 올릴 파일: ');
     w.files.forEach((n, i) => {
       const t = document.createElement('code');
       t.textContent = n;
       p.append(i ? ', ' : '', t);
     });
-    p.append('. 파일 이름은 바꾸셔도 됩니다.');
   }
 
   function button(label, cls, fn) {
@@ -612,7 +610,7 @@
 
   function checkName(n) {
     if (ext(n) === 'ipynb') return '노트북 파일은 받지 않습니다. 코드는 .py로 내려받아 올리고(Colab은 File → Download), 결과 그림은 ‘보고서 작성’에 붙여 넣어 주세요.';
-    if (JOB.has(ext(n))) return '실행 스크립트와 작업 설정(.sh .yaml .yml)은 연구실 안에서만 쓰고 여기에는 올리지 말아 주세요. 학습 설정은 .json으로 올리시면 됩니다.';
+    if (JOB.has(ext(n))) return '실행 스크립트와 작업 설정(.sh .yaml .yml)은 올릴 수 없습니다.';
     if (!validName(n)) return '파일 이름에는 영문, 숫자, . _ -만 쓸 수 있고, 영문이나 숫자로 시작해야 합니다. index.md라는 이름은 쓸 수 없습니다.';
     if (!kind(n)) return `올릴 수 있는 파일은 ${TYPES}입니다.`;
     return '';

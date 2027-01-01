@@ -25,18 +25,12 @@ listing:
 ::: {.hw}
 [영상의 이 구간을 따라 FineWeb-Edu를 준비해 학습한 뒤, HellaSwag로 평가해 보세요.]{.hw-task}
 
-[다음 모임 전까지 올려 주세요.]{.hw-due}
-
 [올릴 파일]{.hw-opt}
 
 - `train_gpt2.py`
 - `fineweb.py`
 - `hellaswag.py`
-- 보고서 (아래 **보고서 작성**에서 쓰시면 됩니다)
-
-[파일 이름은 바꾸셔도 됩니다. GPU가 필요하며, Colab 기본 GPU를 사용합니다. 데이터와 학습한 가중치는 올리지 말아 주세요.]{.small-note}
-
-[학습 규모는 운영자가 따로 알려 드리겠습니다.]{.small-note}
+- 보고서
 
 [보고서 작성](../manage.html?week=08&view=report){.btn .btn-primary} [파일 올리기](../manage.html?week=08){.btn .btn-outline-primary} [참고 코드 보기](../submissions/08/reference/index.html){.btn .btn-outline-primary}
 :::

@@ -48,7 +48,7 @@ html-table-processing: none
 
     <div id="mgr-board" hidden>
       <h2>제출 현황</h2>
-      <p class="mgr-dim mgr-small">운영자에게만 보이는 화면입니다. 그 주 폴더에 보고서(.md)가 있으면 '올림'으로 표시합니다. 이름은 이 브라우저에만 저장되고 저장소에는 올라가지 않습니다.</p>
+      <p class="mgr-dim mgr-small">이름은 이 브라우저에만 저장됩니다.</p>
       <div class="mgr-board-wrap"><table id="mgr-board-table" class="mgr-board"></table></div>
       <p id="mgr-board-empty" class="mgr-dim" hidden>아직 초대를 수락한 참가자가 없습니다.</p>
       <p><button type="button" id="mgr-board-reload" class="btn btn-sm btn-outline-secondary">다시 불러오기</button></p>
@@ -56,7 +56,6 @@ html-table-processing: none
 
     <div id="mgr-weeks" hidden>
       <h2>어느 주차의 과제인가요?</h2>
-      <p class="mgr-dim mgr-small">주차 페이지의 <b>보고서 작성</b>이나 <b>파일 올리기</b>를 누르면 바로 그 주로 들어옵니다.</p>
       <ul id="mgr-week-list" class="mgr-week-list"></ul>
     </div>
 
@@ -65,20 +64,19 @@ html-table-processing: none
       <p class="mgr-links"><a id="mgr-back">주차 페이지로</a><a id="mgr-view" hidden>사이트에서 보기</a></p>
 
       <p id="mgr-expect" class="mgr-small" hidden></p>
-      <p id="mgr-ref-empty" class="mgr-empty" hidden>아직 참고 코드가 없습니다. 올리면 그 주 페이지의 올라온 과제 맨 위에 보입니다.</p>
+      <p id="mgr-ref-empty" class="mgr-empty" hidden>아직 참고 코드가 없습니다.</p>
       <table class="mgr-table"><tbody id="mgr-files"></tbody></table>
       <p id="mgr-nofiles" class="mgr-dim">아직 파일이 없습니다.</p>
-      <p id="mgr-report-note" class="mgr-dim mgr-small" hidden>보고서와 보고서에 넣은 그림은 ‘보고서 작성’에서 다루므로 여기에 보이지 않습니다.</p>
       <div id="mgr-drop" class="mgr-drop">
         <p>파일을 여기에 끌어다 놓거나</p>
         <label class="btn btn-outline-primary">파일 고르기<input type="file" id="mgr-pick" multiple hidden></label>
-        <p class="mgr-dim mgr-small">코드(.py .json .txt), 그림, .csv를 올릴 수 있습니다. 파일 하나는 1MB까지이고, 이름이 같으면 새 파일로 바뀝니다.</p>
+        <p class="mgr-dim mgr-small">코드(.py .json .txt), 그림, .csv를 1MB까지 올릴 수 있습니다.</p>
       </div>
-      <p class="mgr-dim mgr-small mgr-rule">사이트는 누구나 볼 수 있습니다. 데이터, 가중치, 논문 그림, 연구실 내부 코드, 서버 경로, API 키는 올리지 말아 주세요. 다른 사람의 코드를 가져오셨다면 보고서에 출처를 적어 주세요.</p>
+      <p class="mgr-dim mgr-small mgr-rule">사이트는 누구나 볼 수 있습니다. 데이터, 가중치, 논문 그림, 연구실 내부 코드, 서버 경로, API 키는 올리지 말아 주세요.</p>
 
       <div id="mgr-ref-info" class="mgr-form" hidden>
         <h3>참고 코드 설명</h3>
-        <label>설명 <textarea id="mgr-note" class="form-control" rows="3" placeholder="참가자가 무엇을 지우고 다시 짜면 되는지"></textarea></label>
+        <label>설명 <textarea id="mgr-note" class="form-control" rows="3" placeholder="참고 코드 설명"></textarea></label>
         <div class="mgr-row"><button type="button" id="mgr-save" class="btn btn-primary">설명 저장</button></div>
       </div>
 
@@ -94,7 +92,6 @@ html-table-processing: none
       <div id="mgr-guide" class="mgr-guide" hidden>
         <p><b>이번 보고서에 담을 것</b></p>
         <ul id="mgr-guide-list"></ul>
-        <p class="mgr-dim mgr-small">이 안내는 보고서에 저장되지 않습니다. 제목과 순서는 자유롭게 쓰셔도 됩니다.</p>
       </div>
       <div class="mgr-tabs">
         <button type="button" id="mgr-tab-write" class="btn btn-sm btn-outline-secondary active" aria-pressed="true">작성</button>
@@ -102,7 +99,7 @@ html-table-processing: none
       </div>
       <textarea id="mgr-report-text" class="form-control" rows="18" aria-label="보고서 본문"></textarea>
       <div id="mgr-preview" class="mgr-preview" hidden></div>
-      <p class="mgr-dim mgr-small">Markdown으로 씁니다. <code>## 제목</code>, <code>**굵게**</code>, <code>- 목록</code>, <code>$수식$</code>을 쓸 수 있고, 목록과 표 앞에는 빈 줄을 두어 주세요. 그림은 글칸에 붙여 넣거나 끌어 놓으면 함께 올라갑니다. 쓰는 동안에는 이 브라우저에 임시 저장됩니다.</p>
+      <p class="mgr-dim mgr-small">Markdown으로 씁니다. 그림은 붙여 넣거나 끌어 놓으면 됩니다.</p>
       <div class="mgr-row mgr-actions">
         <button type="button" id="mgr-report-save" class="btn btn-primary">저장</button>
         <label class="btn btn-outline-secondary">그림 넣기<input type="file" id="mgr-img" accept="image/*" multiple hidden></label>

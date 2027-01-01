@@ -22,8 +22,6 @@ description: "2027년 1~2월"
 <script src="assets/schedule.js"></script>
 ```
 
-[4~8주차는 build-nanoGPT 영상을 구간별로 함께 따라갑니다. 6~8주차에는 GPU가 필요한데, Colab 기본 GPU를 사용합니다.]{.small-note}
-
 ## 처음이라면
 
 1. 먼저 GitHub 계정을 만들어 주세요. 이미 있으면 그대로 쓰시면 됩니다.

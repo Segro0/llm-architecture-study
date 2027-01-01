@@ -67,7 +67,6 @@ main.content .sched li { margin: 0; border-bottom: 1px solid var(--rule); }
 .hw { background: var(--wash); border-radius: 12px; padding: 1.25rem 1.5rem 1.5rem; margin: 1rem 0; }
 .hw > :last-child { margin-bottom: 0; }
 .hw .hw-task { font-size: 1.0625rem; font-weight: 650; display: block; line-height: 1.6; }
-.hw .hw-due { color: var(--muted); }
 .hw .hw-opt { color: var(--muted); font-size: .9375rem; margin-bottom: .25rem; }
 .hw p:has(> .hw-opt) { margin-bottom: .35rem; }
 .hw ul { margin-bottom: 1.25rem; }

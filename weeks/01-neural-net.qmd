@@ -33,14 +33,10 @@ PyTorch 튜토리얼
 ::: {.hw}
 [영상을 먼저 보신 뒤, PyTorch 튜토리얼의 텐서와 자동 미분을 직접 실행해 보세요.]{.hw-task}
 
-[다음 모임 전까지 올려 주세요.]{.hw-due}
-
 [올릴 파일]{.hw-opt}
 
 - `tensor_autograd.py`
-- 보고서 (아래 **보고서 작성**에서 쓰시면 됩니다)
-
-[파일 이름은 바꾸셔도 됩니다. 노트북에서 작업하셨다면 `.py`로 저장하거나 Markdown으로 내보내 올려 주세요(`.ipynb`는 받지 않습니다).]{.small-note}
+- 보고서
 
 [보고서 작성](../manage.html?week=01&view=report){.btn .btn-primary} [파일 올리기](../manage.html?week=01){.btn .btn-outline-primary} [참고 코드 보기](../submissions/01/reference/index.html){.btn .btn-outline-primary}
 :::
