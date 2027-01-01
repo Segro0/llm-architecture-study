@@ -103,10 +103,10 @@
     if (busy) return;
     if (C.demo) {
       paint(cur);
-      say(`바꿨다(${label(cur)}). 미리보기라 저장되지는 않는다.`, 'ok');
+      say(`바꿨습니다(${label(cur)}). 미리보기라 저장되지는 않습니다.`, 'ok');
       return;
     }
-    busy = true; paint(state); say('저장하는 중이다.');
+    busy = true; paint(state); say('저장하고 있습니다.');
     try {
       const content = btoa(`${JSON.stringify({ current: cur }, null, 2)}\n`);
       // 작성자를 적지 않으면 GitHub 설정에 따라 실제 메일이 공개 커밋에 남는다.
@@ -121,13 +121,13 @@
         await new Promise((r) => setTimeout(r, 700 + attempt * 800));
       }
       busy = false; paint(cur);
-      say(`저장했다(${label(cur)}). 다른 사람에게는 몇 분 뒤 보인다.`, 'ok');
+      say(`저장했습니다(${label(cur)}). 다른 분들에게는 몇 분 뒤에 보입니다.`, 'ok');
     } catch (e) {
       busy = false; paint(state);
-      if (e.status === 401) say('로그인이 끝났다. 내 과제 화면에서 다시 로그인한다.', 'err');
-      else if (e.status === 403 || e.status === 404) say('저장할 권한이 없다. 저장소 관리자 계정으로 로그인했는지 확인한다.', 'err');
-      else if (e.status === 409) say('저장하지 못했다. 잠시 뒤 한 번 더 누른다.', 'err');
-      else say(`저장하지 못했다 (${e.message}).`, 'err');
+      if (e.status === 401) say('로그인이 끝났습니다. 내 과제 화면에서 다시 로그인해 주세요.', 'err');
+      else if (e.status === 403 || e.status === 404) say('저장할 권한이 없습니다. 저장소 관리자 계정으로 로그인했는지 확인해 주세요.', 'err');
+      else if (e.status === 409) say('저장하지 못했습니다. 잠시 뒤 한 번 더 눌러 주세요.', 'err');
+      else say(`저장하지 못했습니다 (${e.message}).`, 'err');
     }
   }
 
@@ -145,8 +145,8 @@
     bar.hidden = false;
     const p = document.createElement('p');
     p.textContent = C.demo
-      ? '미리보기라 누구에게나 보인다. 실제 사이트에서는 저장소 주인에게만 보인다. 지금 하는 주의 ‘이번 주로’를 누르면 앞의 주는 끝남으로 바뀐다.'
-      : '운영자에게만 보인다. 지금 하는 주의 ‘이번 주로’를 누르면 앞의 주는 끝남으로 바뀐다.';
+      ? '미리보기라서 누구에게나 보입니다. 실제 사이트에서는 저장소 주인에게만 보입니다. 지금 진행하는 주의 ‘이번 주로’를 누르면 앞의 주는 끝남으로 바뀝니다.'
+      : '운영자에게만 보입니다. 지금 진행하는 주의 ‘이번 주로’를 누르면 앞의 주는 끝남으로 바뀝니다.';
     const row = document.createElement('div');
     row.className = 'sched-admin-row';
     const before = button('시작 전으로', 'btn-outline-secondary', () => save(''));
@@ -172,7 +172,7 @@
     if (C.demo) return loadPublic();
     try { paint((await current()).cur); } catch (e) {
       await loadPublic();
-      if (e.status === 401) say('로그인이 끝났다. 내 과제 화면에서 다시 로그인하면 버튼을 쓸 수 있다.', 'err');
+      if (e.status === 401) say('로그인이 끝났습니다. 내 과제 화면에서 다시 로그인하시면 버튼을 쓸 수 있습니다.', 'err');
     }
   }
   init();

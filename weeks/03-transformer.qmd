@@ -16,7 +16,7 @@ listing:
     description: "한 줄"
 ---
 
-## 따라갈 것
+## 함께 볼 자료
 
 영상 (3Blue1Brown)
 
@@ -27,9 +27,9 @@ listing:
 ## 과제
 
 ::: {.hw}
-[영상을 보고, attention과 MLP가 각각 무엇을 하는지 보고서에 정리한다.]{.hw-task}
+[영상을 보시고, attention과 MLP가 각각 어떤 일을 하는지 보고서에 정리해 주세요.]{.hw-task}
 
-[다음 모임 전까지 올린다.]{.hw-due}
+[다음 모임 전까지 올려 주세요.]{.hw-due}
 
 [올릴 파일]{.hw-opt}
 

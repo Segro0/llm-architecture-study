@@ -10,7 +10,7 @@ project:
 
 lang: ko
 language:
-  listing-page-no-matches: "아직 올라온 과제가 없다."
+  listing-page-no-matches: "아직 올라온 과제가 없습니다."
 
 website:
   title: "LLM Architecture Study"

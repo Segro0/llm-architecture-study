@@ -37,20 +37,20 @@
 
   // 공개 사이트에 올라가면 안 되는 것처럼 보이는 글자. 찾으면 올리기 전에 한 번 묻는다.
   const SUSPECT = [
-    [/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/, 'GitHub 토큰처럼 보인다'],
-    [/\bsk-[A-Za-z0-9_-]{20,}/, 'API 키(sk-)처럼 보인다'],
-    [/\bhf_[A-Za-z0-9]{20,}/, 'Hugging Face 토큰처럼 보인다'],
-    [/\bAKIA[0-9A-Z]{16}\b/, 'AWS 키처럼 보인다'],
-    [/\b(api[_-]?key|secret|access[_-]?token|auth[_-]?token|token|password|passwd)\b\s*[:=]\s*['"][A-Za-z0-9_-]{20,}['"]/i, '키나 비밀번호를 적은 것처럼 보인다'],
-    [/['"]\/(mnt|nfs|scratch|data|datasets|shared|home|workspace|raid|lustre|gpfs)\/[^'"\s]*['"]/, '서버 경로처럼 보인다'],
-    [/^\s*(apiVersion|namespace)\s*:|^\s*kind\s*:\s*(Job|Pod|Deployment)\b/, '쿠버네티스 작업 설정처럼 보인다'],
+    [/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/, 'GitHub 토큰처럼 보입니다'],
+    [/\bsk-[A-Za-z0-9_-]{20,}/, 'API 키(sk-)처럼 보입니다'],
+    [/\bhf_[A-Za-z0-9]{20,}/, 'Hugging Face 토큰처럼 보입니다'],
+    [/\bAKIA[0-9A-Z]{16}\b/, 'AWS 키처럼 보입니다'],
+    [/\b(api[_-]?key|secret|access[_-]?token|auth[_-]?token|token|password|passwd)\b\s*[:=]\s*['"][A-Za-z0-9_-]{20,}['"]/i, '키나 비밀번호를 적은 것처럼 보입니다'],
+    [/['"]\/(mnt|nfs|scratch|data|datasets|shared|home|workspace|raid|lustre|gpfs)\/[^'"\s]*['"]/, '서버 경로처럼 보입니다'],
+    [/^\s*(apiVersion|namespace)\s*:|^\s*kind\s*:\s*(Job|Pod|Deployment)\b/, '쿠버네티스 작업 설정처럼 보입니다'],
   ];
   function scanText(text) {
     const found = [];
     String(text).split('\n').forEach((line, i) => {
       let label = '';
       for (const [re, l] of SUSPECT) if (re.test(line)) { label = l; break; }
-      if (!label && /wandb/i.test(line) && /\b[0-9a-f]{40}\b/.test(line)) label = 'wandb 키처럼 보인다';
+      if (!label && /wandb/i.test(line) && /\b[0-9a-f]{40}\b/.test(line)) label = 'wandb 키처럼 보입니다';
       if (label) found.push({ line: i + 1, label });
     });
     return found.slice(0, 20);
@@ -61,8 +61,8 @@
     const out = { text: String(text), notes: [], findings: [], problem: '' };
     if (ext(name) === 'md') {
       const fm = out.text.match(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n?/);
-      if (fm) { out.text = out.text.slice(fm[0].length); out.notes.push(`${name}: 맨 위 머리말(---)은 빼고 올렸다.`); }
-      if (out.text.includes('{{<')) { out.problem = '보고서에 {{< 를 쓸 수 없다. 사이트를 만드는 명령과 겹친다.'; return out; }
+      if (fm) { out.text = out.text.slice(fm[0].length); out.notes.push(`${name}: 맨 위 머리말(---)은 빼고 올렸습니다.`); }
+      if (out.text.includes('{{<')) { out.problem = '보고서에는 {{< 를 쓸 수 없습니다. 사이트를 만드는 명령과 겹치기 때문입니다.'; return out; }
     }
     out.findings = scanText(out.text).map((x) => `${name} ${x.line}번째 줄: ${x.label}`);
     return out;
@@ -112,7 +112,7 @@
       try { if (s) s.setItem(UK, JSON.stringify(u)); } catch (e) { /* 무시 */ }
     },
   };
-  const EXPIRED = `로그인한 지 ${HOURS}시간이 지나 로그아웃됐다. 다시 로그인한다.`;
+  const EXPIRED = `로그인한 지 ${HOURS}시간이 지나 로그아웃되었습니다. 다시 로그인해 주세요.`;
 
   // ---------- base64 ----------
   const b64FromBytes = (bytes) => {
@@ -138,7 +138,7 @@
     try {
       res = await fetch(C.apiBase + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
     } catch (e) {
-      throw apiErr(0, '인터넷 연결을 확인한다.');
+      throw apiErr(0, '인터넷 연결을 확인해 주세요.');
     }
     const data = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) throw apiErr(res.status, (data && data.message) || res.statusText);
@@ -184,7 +184,7 @@
         return made.sha;
       } catch (e) {
         if ((e.status !== 409 && e.status !== 422) || attempt >= 4) throw e;
-        say('같은 때 다른 사람이 저장해서, 잠깐 기다렸다가 다시 저장한다.');
+        say('같은 순간에 다른 분이 저장해서, 잠시 뒤 다시 저장하겠습니다.');
         await sleep(700 + attempt * 800 + Math.random() * 600);
       }
     }
@@ -199,7 +199,7 @@
   if (C.demo) {
     // 제출 현황 표를 보여 주려고 다른 참가자의 과제를 조금 넣어 둔다
     const sub = (wk, who, names) => {
-      for (const n of names) demoPut(`submissions/${wk}/${who}/${n}`, n.endsWith('.md') ? '## 무엇을 짰나\n\n...\n' : 'print("hi")\n');
+      for (const n of names) demoPut(`submissions/${wk}/${who}/${n}`, n.endsWith('.md') ? '## 만든 것\n\n...\n' : 'print("hi")\n');
       demoPut(`submissions/${wk}/${who}/index.md`, `---\ntitle: "${who}"\n---\n`);
     };
     sub('01', 'jiwoo-k', ['model.py', 'report.md']);
@@ -210,7 +210,7 @@
     demoPut('submissions/01/reference/index.md', [
       '---', 'title: "참고 코드"', 'description: "이번 주 과제의 출발점"', 'order: 0', '---', '',
       '[참고 코드 고치기](../../../manage.html?week=01&folder=reference){.manage-link}', '',
-      '이 코드를 내 폴더로 가져와서 MultiHeadAttention의 forward만 지우고 다시 짠다.', '',
+      '이 코드를 내 폴더로 가져온 뒤, MultiHeadAttention의 forward만 지우고 다시 짜 보세요.', '',
       '## 코드', '', '### model.py', '', `${FENCE}python`, '{{< include model.py >}}', FENCE, '',
     ].join('\n'));
     demoPut('submissions/01/reference/model.py', 'import torch\nimport torch.nn as nn\n\n\nclass MultiHeadAttention(nn.Module):\n    ...\n');
@@ -239,15 +239,15 @@
     }
     const cur = D.files.get(p);
     if (method === 'PUT') {
-      if (cur && body.sha !== cur.sha) throw apiErr(409, 'sha가 맞지 않는다');
-      if (!cur && body.sha) throw apiErr(422, '파일이 없다');
+      if (cur && body.sha !== cur.sha) throw apiErr(409, 'sha가 맞지 않습니다');
+      if (!cur && body.sha) throw apiErr(422, '파일이 없습니다');
       const sha = `demo${++D.n}`;
       D.files.set(p, { b64: body.content, sha });
       return { content: { sha, path: p } };
     }
     if (method === 'DELETE') {
       if (!cur) throw apiErr(404, 'Not Found');
-      if (body.sha !== cur.sha) throw apiErr(409, 'sha가 맞지 않는다');
+      if (body.sha !== cur.sha) throw apiErr(409, 'sha가 맞지 않습니다');
       D.files.delete(p);
       return { commit: {} };
     }
@@ -283,7 +283,7 @@
   const oneLine = (t) => String(t || '').replace(/\s+/g, ' ').trim();
   const escLine = (t) => oneLine(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // 참고 코드가 아직 없을 때 페이지에 적는 말. 운영자가 쓴 설명으로 치지 않는다.
-  const NOT_YET = '아직 올라오지 않았다. 운영자가 모임 전에 올린다.';
+  const NOT_YET = '아직 준비 중입니다. 모임 전에 올려 드리겠습니다.';
 
   function buildIndex(f, files, week, folder, login) {
     const ref = folder === 'reference';
@@ -376,17 +376,17 @@
     if (e.status === 401) {
       tokenStore.clear();
       token = '';
-      showLogin(e.expired ? EXPIRED : '로그인이 끝났거나 토큰이 맞지 않는다. 다시 로그인한다.');
+      showLogin(e.expired ? EXPIRED : '로그인이 끝났거나 토큰이 맞지 않습니다. 다시 로그인해 주세요.');
       return;
     }
-    if (e.status === 403) return say('권한이 없다. 협업자 초대를 수락했는지, 토큰 권한에 public_repo가 있는지 확인한다.', 'err');
+    if (e.status === 403) return say('권한이 없습니다. 초대를 수락하셨는지, 토큰 권한에 public_repo가 있는지 확인해 주세요.', 'err');
     if (e.status === 409 || e.status === 422) {
-      const t = '저장하지 못했다. 최신 상태를 다시 불러왔으니 한 번 더 저장한다.';
+      const t = '저장하지 못했습니다. 최신 상태를 다시 불러왔으니 한 번 더 저장해 주세요.';
       say(t, 'err');
       load().catch(() => {}).then(() => say(t, 'err'));
       return;
     }
-    say(`문제가 생겼다: ${e.message || e}`, 'err');
+    say(`문제가 생겼습니다: ${e.message || e}`, 'err');
   }
 
   // ---------- 로그인 ----------
@@ -404,7 +404,7 @@
     $('mgr-login').hidden = true;
     $('mgr-app').hidden = false;
     setBusy(true);
-    say('로그인을 확인하는 중이다.');
+    say('로그인을 확인하고 있습니다.');
     try {
       const user = await api('GET', '/user');
       const repo = await api('GET', `/repos/${C.owner}/${C.repo}`);
@@ -416,7 +416,7 @@
       if (!perm.push) {
         setBusy(false);
         $('mgr-work').hidden = true;
-        say(`아직 협업자가 아니다. 운영자에게 GitHub ID(${S.login})를 알려 주고, 메일로 온 초대를 수락한 뒤 이 페이지를 새로고침한다.`, 'err');
+        say(`아직 협업자로 등록되지 않았습니다. 운영자에게 GitHub ID(${S.login})를 알려 주시고, 메일로 온 초대를 수락한 뒤 이 페이지를 새로고침해 주세요.`, 'err');
         return;
       }
       $('mgr-work').hidden = false;
@@ -434,7 +434,7 @@
       await showView(new URLSearchParams(location.search).get('view') === 'board');
     } catch (e) {
       setBusy(false);
-      if (e.status === 404) say(`저장소 ${C.owner}/${C.repo}를 찾지 못했다. assets/config.js의 owner와 repo를 확인한다.`, 'err');
+      if (e.status === 404) say(`저장소 ${C.owner}/${C.repo}를 찾지 못했습니다. assets/config.js의 owner와 repo를 확인해 주세요.`, 'err');
       else handleError(e);
     }
   }
@@ -442,7 +442,7 @@
   // ---------- 불러오기와 그리기 ----------
   async function load() {
     setBusy(true);
-    say('불러오는 중이다.');
+    say('불러오고 있습니다.');
     try {
       S.files = await listDir(dir());
       const idx = S.files.find((x) => x.name === 'index.md');
@@ -465,10 +465,10 @@
       }
       $('mgr-from-ref').hidden = !S.refFiles.length;
       $('mgr-empty-text').textContent = isRef()
-        ? '아직 참고 코드가 없다. 올리면 그 주 페이지의 올라온 과제 맨 위에 뜬다.'
+        ? '아직 참고 코드가 없습니다. 올리면 그 주 페이지의 올라온 과제 맨 위에 보입니다.'
         : S.refFiles.length
-          ? '아직 올린 것이 없다. 참고 코드를 가져와서 과제 부분만 다시 짜도 되고, 짠 코드를 바로 올려도 된다.'
-          : '아직 올린 것이 없다. 코드 파일을 올리고 아래 정보를 저장하면 그 주 페이지 목록에 뜬다.';
+          ? '아직 올린 파일이 없습니다. 참고 코드를 가져와 과제 부분만 다시 짜셔도 되고, 직접 짠 코드를 바로 올리셔도 됩니다.'
+          : '아직 올린 파일이 없습니다. 코드 파일을 올리고 아래 정보를 저장하면 그 주 페이지 목록에 보입니다.';
       renderFiles();
       renderExpect();
       closeEditor();
@@ -497,7 +497,7 @@
         const b = button('편집', 'btn-outline-secondary', () => openEditor(file));
         act.append(b);
       }
-      act.append(twoStep('지우기', '정말 지울까?', () => removeFile(file)));
+      act.append(twoStep('지우기', '정말 지울까요?', () => removeFile(file)));
       tr.append(name, size, act);
       tbody.append(tr);
     }
@@ -557,7 +557,7 @@
     for (const t of items) { const li = document.createElement('li'); li.textContent = t; ul.append(li); }
     $('mgr-warn').hidden = false;
     $('mgr-warn-go').onclick = () => { hideWarn(); onGo(); };
-    $('mgr-warn-cancel').onclick = () => { hideWarn(); say('올리지 않았다.'); };
+    $('mgr-warn-cancel').onclick = () => { hideWarn(); say('올리지 않았습니다.'); };
     $('mgr-warn').scrollIntoView({ block: 'nearest' });
   }
   function hideWarn() { $('mgr-warn').hidden = true; }
@@ -578,14 +578,14 @@
       if (files.some((x) => x.name === 'index.md') && idx.text === S.indexText) return load();
       await commit([idx], msg('정보 저장'));
       await load();
-    }, '저장했다. 그 주 페이지에는 몇 분 뒤 반영된다.');
+    }, '저장했습니다. 몇 분 뒤 그 주 페이지에서 보실 수 있습니다.');
   }
 
   function checkName(n) {
-    if (ext(n) === 'ipynb') return '노트북은 받지 않는다. Jupyter에서 File → Save and Export Notebook As → Markdown으로 내보내 .md와 그림 파일을 올린다.';
-    if (JOB.has(ext(n))) return '실행 스크립트와 작업 설정(.sh .yaml .yml)은 연구실 안에서만 쓰고 여기에 올리지 않는다. 학습 설정은 .json으로 올린다.';
-    if (!validName(n)) return '파일 이름은 영문, 숫자, . _ -만 쓰고 영문이나 숫자로 시작한다. index.md는 쓸 수 없다.';
-    if (!kind(n)) return `올릴 수 있는 파일은 ${TYPES}이다.`;
+    if (ext(n) === 'ipynb') return '노트북 파일은 받지 않습니다. Jupyter에서 File → Save and Export Notebook As → Markdown으로 내보낸 뒤 .md와 그림 파일을 올려 주세요.';
+    if (JOB.has(ext(n))) return '실행 스크립트와 작업 설정(.sh .yaml .yml)은 연구실 안에서만 쓰고 여기에는 올리지 말아 주세요. 학습 설정은 .json으로 올리시면 됩니다.';
+    if (!validName(n)) return '파일 이름에는 영문, 숫자, . _ -만 쓸 수 있고, 영문이나 숫자로 시작해야 합니다. index.md라는 이름은 쓸 수 없습니다.';
+    if (!kind(n)) return `올릴 수 있는 파일은 ${TYPES}입니다.`;
     return '';
   }
 
@@ -598,7 +598,7 @@
       const findings = [];
       const notes = [];
       for (const f of files) {
-        const problem = checkName(f.name) || (f.size > MAX ? '1MB가 넘는다' : '');
+        const problem = checkName(f.name) || (f.size > MAX ? '1MB가 넘습니다' : '');
         if (problem) { skipped.push(`${f.name}: ${problem}`); continue; }
         let bytes = new Uint8Array(await f.arrayBuffer());
         if (kind(f.name) === 'code' || kind(f.name) === 'report') {
@@ -615,7 +615,7 @@
         return;
       }
       if (ready.length) {
-        say(`올리는 중이다: ${ready.map((r) => r.name).join(', ')}`);
+        say(`올리고 있습니다: ${ready.map((r) => r.name).join(', ')}`);
         const have = names(await listDir(dir()));
         const changes = ready.map((r) => ({ path: `${dir()}/${r.name}`, b64: r.b64 }));
         changes.push(indexChange([...have, ...ready.map((r) => r.name)]));
@@ -623,7 +623,7 @@
       }
       await load();
       if (skipped.length) throw new Error(`올리지 못한 파일: ${skipped.join(' / ')}`);
-      if (ready.length) say(['올렸다. 그 주 페이지에는 몇 분 뒤 반영된다.', ...notes].join(' '), 'ok');
+      if (ready.length) say(['올렸습니다. 몇 분 뒤 그 주 페이지에서 보실 수 있습니다.', ...notes].join(' '), 'ok');
     }, '');
   }
 
@@ -634,7 +634,7 @@
       const refs = (await listDir(`submissions/${S.week}/reference`)).filter((x) => x.name !== 'index.md' && kind(x.name));
       const changes = [];
       for (const f of refs) {
-        say(`가져오는 중이다: ${f.name}`);
+        say(`가져오고 있습니다: ${f.name}`);
         const data = await readFile(f.path);
         const b64 = String((data && data.content) || '').replace(/\s/g, '');
         if (b64) changes.push({ path: `${dir()}/${f.name}`, b64, name: f.name });
@@ -644,7 +644,7 @@
         await commit(changes, msg('참고 코드 가져옴'));
       }
       await load();
-    }, '참고 코드를 가져왔다. 편집을 눌러 과제 부분을 다시 짠다.');
+    }, '참고 코드를 가져왔습니다. 편집을 눌러 과제 부분을 다시 짜 보세요.');
   }
 
   function removeFile(file) {
@@ -658,7 +658,7 @@
       if (rest.some((x) => x.name === 'index.md')) changes.push(indexChange(names(rest)));
       await commit(changes, msg(`${file.name} 지움`));
       await load();
-    }, `${file.name}을 지웠다.`);
+    }, `${file.name}을 지웠습니다.`);
   }
 
   function removeAll() {
@@ -669,7 +669,7 @@
       if (isRef()) changes.push({ path: `${dir()}/index.md`, b64: b64FromText(buildIndex({}, [], S.week, S.folder, S.login)) });
       await commit(changes, msg('과제 모두 지움'));
       await load();
-    }, '이 주 과제를 모두 지웠다.');
+    }, '이 주 과제를 모두 지웠습니다.');
   }
 
   // ---------- 편집기 ----------
@@ -690,21 +690,21 @@
   function saveEditor(force) {
     const name = $('mgr-ed-name').value.trim();
     const raw = $('mgr-ed-text').value;
-    const problem = checkName(name) || (!editable(name) ? '편집기에서는 코드(.py .json .txt)와 보고서(.md)만 고친다.' : '');
+    const problem = checkName(name) || (!editable(name) ? '편집기에서는 코드(.py .json .txt)와 보고서(.md)만 고칠 수 있습니다.' : '');
     if (problem) return say(problem, 'err');
     const c = checkText(name, raw);
     if (c.problem) return say(c.problem, 'err');
-    if (new TextEncoder().encode(c.text).length > MAX_EDIT) return say('300KB가 넘는 파일은 편집기 대신 파일 올리기를 쓴다.', 'err');
+    if (new TextEncoder().encode(c.text).length > MAX_EDIT) return say('300KB가 넘는 파일은 편집기 대신 파일 올리기를 이용해 주세요.', 'err');
     if (c.findings.length && force !== true) return showWarn(c.findings, () => saveEditor(true));
     guard(async () => {
       const files = await listDir(dir());
       const cur = files.find((x) => x.name === name);
-      if (!editing && cur) throw new Error(`${name}이 이미 있다. 목록에서 편집을 누른다.`);
+      if (!editing && cur) throw new Error(`${name} 파일이 이미 있습니다. 목록에서 편집을 눌러 주세요.`);
       const changes = [{ path: `${dir()}/${name}`, b64: b64FromText(c.text) }];
       if (!cur) changes.push(indexChange([...names(files), name]));
       await commit(changes, msg(`${name} ${cur ? '고침' : '만듦'}`));
       await load();
-    }, [`${name}을 저장했다. 그 주 페이지에는 몇 분 뒤 반영된다.`, ...c.notes].join(' '));
+    }, [`${name}을 저장했습니다. 몇 분 뒤 그 주 페이지에서 보실 수 있습니다.`, ...c.notes].join(' '));
   }
 
   // ---------- 제출 현황 (운영자만) ----------
@@ -715,7 +715,7 @@
   const NOT_PEOPLE = new Set(['reference', '_template']);
 
   async function loadBoard() {
-    say('제출 현황을 불러오는 중이다.');
+    say('제출 현황을 불러오고 있습니다.');
     const R = `/repos/${C.owner}/${C.repo}`;
     const [people, tree] = await Promise.all([
       api('GET', `${R}/collaborators?per_page=100`),
@@ -750,7 +750,7 @@
       if (r.ok) current = String(((await r.json()) || {}).current || '');
     } catch (e) { current = ''; }
     renderBoard(list, done, folders, profile, current);
-    say(tree && tree.truncated ? '저장소 파일이 너무 많아 일부만 셌다.' : '');
+    say(tree && tree.truncated ? '저장소에 파일이 너무 많아 일부만 세었습니다.' : '');
   }
 
   function renderBoard(list, done, folders, profile, current) {
@@ -791,7 +791,7 @@
         if (!v || v === profile[login]) delete o[key]; else o[key] = v;
         writeNames(o);
         if (!v) inp.value = profile[login] || '';
-        say('이름을 이 브라우저에 저장했다.', 'ok');
+        say('이름을 이 브라우저에 저장했습니다.', 'ok');
       });
       nameTd.append(inp);
       tr.append(nameTd, cell('td', login, 'mgr-board-id'));
@@ -878,7 +878,7 @@
       t.value = `${t.value.slice(0, s)}    ${t.value.slice(t.selectionEnd)}`;
       t.selectionStart = t.selectionEnd = s + 4;
     });
-    $('mgr-delete-all').replaceWith(Object.assign(twoStep('이 주 과제 전부 지우기', '정말 전부 지울까?', removeAll), { id: 'mgr-delete-all' }));
+    $('mgr-delete-all').replaceWith(Object.assign(twoStep('이 주 과제 전부 지우기', '정말 전부 지울까요?', removeAll), { id: 'mgr-delete-all' }));
     const drop = $('mgr-drop');
     drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('mgr-over'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('mgr-over'));
@@ -887,7 +887,7 @@
 
     $('mgr-board-btn').addEventListener('click', () => guard(() => showView(S.view !== 'board')));
     $('mgr-board-reload').addEventListener('click', () => guard(loadBoard));
-    $('mgr-logout').addEventListener('click', () => { tokenStore.clear(); token = ''; showLogin('로그아웃했다.'); });
+    $('mgr-logout').addEventListener('click', () => { tokenStore.clear(); token = ''; showLogin('로그아웃했습니다.'); });
     $('mgr-oauth').addEventListener('click', () => {
       const back = location.href.split('#')[0];
       try { safe('sessionStorage').setItem(LK, '1'); } catch (e) { /* 무시 */ }
@@ -924,15 +924,15 @@
     }
     if (!C.owner || !C.repo) {
       $('mgr-login').hidden = false;
-      $('mgr-login-msg').textContent = '저장소 위치를 알 수 없다. assets/config.js에 owner와 repo를 적는다.';
+      $('mgr-login-msg').textContent = '저장소 위치를 알 수 없습니다. assets/config.js에 owner와 repo를 적어 주세요.';
       $('mgr-token-box').hidden = true;
       $('mgr-oauth').hidden = true;
       return;
     }
     token = tokenStore.get();
     if (token) enter();
-    else if (stray) showLogin('이 탭에서 시작한 로그인이 아니다. 로그인 버튼을 눌러 다시 로그인한다.');
-    else showLogin(herr ? `로그인하지 못했다: ${decodeURIComponent(herr[1])}` : tokenStore.expired ? EXPIRED : '');
+    else if (stray) showLogin('이 탭에서 시작한 로그인이 아닙니다. 로그인 버튼을 눌러 다시 로그인해 주세요.');
+    else showLogin(herr ? `로그인하지 못했습니다: ${decodeURIComponent(herr[1])}` : tokenStore.expired ? EXPIRED : '');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -6,4 +6,4 @@ order: 0
 
 [참고 코드 고치기](../../../manage.html?week=07&folder=reference){.manage-link}
 
-아직 올라오지 않았다. 운영자가 모임 전에 올린다.
+아직 준비 중입니다. 모임 전에 올려 드리겠습니다.

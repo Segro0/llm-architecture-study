@@ -57,7 +57,7 @@ quarto preview
 ## 폴더 구조
 
 ```
-index.qmd               홈: 일정, 구조마다 바뀌는 부품
+index.qmd               홈: 일정, 처음 오는 사람 안내
 weeks/                  주차별 페이지 8개
 manage.qmd, assets/     내 과제 화면 (올리기, 고치기, 지우기)
 assets/weeks.js         주차 이름과 그 주에 올릴 파일

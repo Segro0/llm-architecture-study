@@ -1,7 +1,7 @@
-"""내가 짠 GPT가 Hugging Face의 GPT-2와 같은지 확인한다.
+"""내가 짠 GPT가 Hugging Face의 GPT-2와 같은지 확인하는 파일입니다.
 
 실행: python test_gpt2.py  (pytest test_gpt2.py도 된다)
-필요: torch, transformers. 처음 실행하면 GPT-2 가중치(약 500MB)를 내려받는다.
+필요: torch, transformers. 처음 실행할 때 GPT-2 가중치(약 500MB)를 내려받습니다.
 """
 from functools import lru_cache
 
