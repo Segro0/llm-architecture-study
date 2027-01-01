@@ -1,0 +1,49 @@
+---
+title: "스케줄러와 DDP"
+pagetitle: "7주차 스케줄러와 DDP"
+subtitle: "학습 스케줄러, gradient accumulation, DDP"
+description: "7주차"
+listing:
+  id: submissions
+  contents: "../submissions/07/*/index.md"
+  type: table
+  fields: [title, description]
+  sort: [order, title]
+  filter-ui: false
+  sort-ui: false
+  field-display-names:
+    title: "올린 사람"
+    description: "한 줄"
+---
+
+## 따라갈 것
+
+- [Let's reproduce GPT-2 (124M)](https://www.youtube.com/watch?v=l8pRSuU81PU&t=8095s) **2:14:55 ~ 3:10:21** (Karpathy 영상)
+- [build-nanogpt 코드](https://github.com/karpathy/build-nanogpt)
+
+## 과제
+
+::: {.hw}
+[영상의 이 구간을 따라 학습률 스케줄, weight decay, gradient accumulation, DDP를 넣는다.]{.hw-task}
+
+[다음 모임 전까지 올린다.]{.hw-due}
+
+[올릴 파일]{.hw-opt}
+
+- `train_gpt2.py`
+- 보고서 `.md`. [보고서 틀 내려받기](../assets/templates/report-07.md){download="report.md"}
+
+[파일 이름은 바꿔도 된다. GPU가 필요하고, DDP를 돌려 보려면 두 개 이상 필요하다.]{.small-note}
+
+[과제 올리기·고치기](../manage.html?week=07){.btn .btn-primary} [참고 코드 보기](../submissions/07/reference/index.html){.btn .btn-outline-primary}
+:::
+
+
+## 올라온 과제
+
+::: {#submissions}
+:::
+
+```{=html}
+<nav class="wk-nav" aria-label="다른 주"><a class="prev" href="06-speed.html"><span>이전 주</span><b>6주차 학습 속도 최적화</b></a><a class="next" href="08-eval.html"><span>다음 주</span><b>8주차 데이터셋과 평가</b></a></nav>
+```

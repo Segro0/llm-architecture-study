@@ -1,6 +1,6 @@
 """GPT-2를 처음부터 짠 참고 코드.
 
-과제: CausalSelfAttention의 forward를 지우고 다시 짠 뒤 `python test_gpt2.py`로 확인한다.
+과제: 맨 아래 HF_NAMES와 load_hf_weights를 지우고 다시 짠 뒤 `python test_gpt2.py`로 확인한다.
 """
 from dataclasses import dataclass
 

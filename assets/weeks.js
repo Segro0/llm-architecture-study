@@ -3,80 +3,66 @@
 window.STUDY_WEEKS = [
  {
   "id": "01",
-  "name": "GPT",
-  "slug": "01-gpt",
+  "name": "신경망 기초",
+  "slug": "01-neural-net",
   "files": [
-   "model.py",
-   "test_gpt2.py"
+   "tensor_autograd.py"
   ]
  },
  {
   "id": "02",
-  "name": "토크나이저, 데이터, 학습",
-  "slug": "02-training",
+  "name": "역전파와 PyTorch 학습",
+  "slug": "02-backprop",
   "files": [
-   "tokenizer.py",
-   "data.py",
    "train.py"
   ]
  },
  {
   "id": "03",
-  "name": "GPT small 학습, 평가, 추론",
-  "slug": "03-gpt-small",
-  "files": [
-   "train.py",
-   "config.json",
-   "eval.py",
-   "generate.py",
-   "loss.csv"
-  ]
+  "name": "Transformer",
+  "slug": "03-transformer",
+  "files": []
  },
  {
   "id": "04",
-  "name": "LLaMA, GQA",
-  "slug": "04-llama",
+  "name": "GPT-2 구현과 가중치",
+  "slug": "04-gpt2",
   "files": [
-   "model.py",
-   "test_llama.py"
+   "train_gpt2.py"
   ]
  },
  {
   "id": "05",
-  "name": "Chinchilla, Mixtral",
-  "slug": "05-chinchilla-mixtral",
+  "name": "데이터 로더와 초기화",
+  "slug": "05-dataloader",
   "files": [
-   "moe.py",
-   "test_moe.py"
+   "train_gpt2.py"
   ]
  },
  {
   "id": "06",
-  "name": "선형 attention, Gated DeltaNet",
-  "slug": "06-linear-attention",
+  "name": "학습 속도 최적화",
+  "slug": "06-speed",
   "files": [
-   "linear_attn.py",
-   "gated_deltanet.py",
-   "test_state.py"
+   "train_gpt2.py"
   ]
  },
  {
   "id": "07",
-  "name": "LLaDA, DiffusionGemma",
-  "slug": "07-diffusion",
+  "name": "스케줄러와 DDP",
+  "slug": "07-ddp",
   "files": [
-   "dlm.py",
-   "sample.py",
-   "test_dlm.py"
+   "train_gpt2.py"
   ]
  },
  {
   "id": "08",
-  "name": "Dory, 총정리",
-  "slug": "08-loop",
+  "name": "데이터셋과 평가",
+  "slug": "08-eval",
   "files": [
-   "loop.py",
-   "test_loop.py"
+   "train_gpt2.py",
+   "fineweb.py",
+   "hellaswag.py"
   ]
  }
 ];

@@ -21,22 +21,22 @@ website:
     left:
       - text: 주차
         menu:
-          - href: weeks/01-gpt.qmd
-            text: "1주차 GPT"
-          - href: weeks/02-training.qmd
-            text: "2주차 토크나이저, 데이터, 학습"
-          - href: weeks/03-gpt-small.qmd
-            text: "3주차 GPT small 학습, 평가, 추론"
-          - href: weeks/04-llama.qmd
-            text: "4주차 LLaMA, GQA"
-          - href: weeks/05-chinchilla-mixtral.qmd
-            text: "5주차 Chinchilla, Mixtral"
-          - href: weeks/06-linear-attention.qmd
-            text: "6주차 선형 attention, Gated DeltaNet"
-          - href: weeks/07-diffusion.qmd
-            text: "7주차 LLaDA, DiffusionGemma"
-          - href: weeks/08-loop.qmd
-            text: "8주차 Dory, 총정리"
+          - href: weeks/01-neural-net.qmd
+            text: "1주차 신경망 기초"
+          - href: weeks/02-backprop.qmd
+            text: "2주차 역전파와 PyTorch 학습"
+          - href: weeks/03-transformer.qmd
+            text: "3주차 Transformer"
+          - href: weeks/04-gpt2.qmd
+            text: "4주차 GPT-2 구현과 가중치"
+          - href: weeks/05-dataloader.qmd
+            text: "5주차 데이터 로더와 초기화"
+          - href: weeks/06-speed.qmd
+            text: "6주차 학습 속도 최적화"
+          - href: weeks/07-ddp.qmd
+            text: "7주차 스케줄러와 DDP"
+          - href: weeks/08-eval.qmd
+            text: "8주차 데이터셋과 평가"
       - href: manage.qmd
         text: 내 과제
 

@@ -1,8 +1,7 @@
 ---
 title: "LLM Architecture Study"
-subtitle: "GPT를 처음부터 짜서 학습시키고, 그 위에서 구조를 하나씩 바꿔 본다."
+subtitle: "신경망 기초부터 시작해 GPT-2를 직접 짜고 학습한다."
 description: "2027년 1~2월"
-html-table-processing: none
 ---
 
 ## 일정
@@ -10,18 +9,20 @@ html-table-processing: none
 ```{=html}
 <div id="sched-admin" class="sched-admin" hidden></div>
 <ol class="sched">
-<li data-id="01"><a href="weeks/01-gpt.html"><span class="n">1</span><span class="t"><b>GPT</b><span class="q">정보를 어떻게 섞고, 어떻게 깊이 쌓나?</span></span></a></li>
-<li data-id="02"><a href="weeks/02-training.html"><span class="n">2</span><span class="t"><b>토크나이저, 데이터, 학습</b><span class="q">학습이 터지지 않게 하려면 무엇이 필요한가?</span></span></a></li>
-<li data-id="03"><a href="weeks/03-gpt-small.html"><span class="n">3</span><span class="t"><b>GPT small 학습, 평가, 추론</b><span class="q">처음부터 학습한 모델은 얼마나 좋은가?</span></span></a></li>
-<li data-id="04"><a href="weeks/04-llama.html"><span class="n">4</span><span class="t"><b>LLaMA, GQA</b><span class="q">같은 계산으로 더 잘 배우려면 무엇을 바꾸나?</span></span></a></li>
-<li data-id="05"><a href="weeks/05-chinchilla-mixtral.html"><span class="n">5</span><span class="t"><b>Chinchilla, Mixtral</b><span class="q">정해진 계산을 어디에 써야 하나?</span></span></a></li>
-<li data-id="06"><a href="weeks/06-linear-attention.html"><span class="n">6</span><span class="t"><b>선형 attention, Gated DeltaNet</b><span class="q">문맥이 길어지면 기억을 얼마나, 어떻게 들고 다니나?</span></span></a></li>
-<li data-id="07"><a href="weeks/07-diffusion.html"><span class="n">7</span><span class="t"><b>LLaDA, DiffusionGemma</b><span class="q">꼭 왼쪽부터 써야 하나?</span></span></a></li>
-<li data-id="08"><a href="weeks/08-loop.html"><span class="n">8</span><span class="t"><b>Dory, 총정리</b><span class="q">같은 층을 반복해도 되나?</span></span></a></li>
+<li data-id="01"><a href="weeks/01-neural-net.html"><span class="n">1</span><span class="t"><b>신경망 기초</b><span class="q">LLM 개념, 신경망, 경사하강법, PyTorch Tensor·Autograd</span></span></a></li>
+<li data-id="02"><a href="weeks/02-backprop.html"><span class="n">2</span><span class="t"><b>역전파와 PyTorch 학습</b><span class="q">역전파와 cross-entropy, PyTorch 데이터·모델·최적화</span></span></a></li>
+<li data-id="03"><a href="weeks/03-transformer.html"><span class="n">3</span><span class="t"><b>Transformer</b><span class="q">Attention 메커니즘과 MLP</span></span></a></li>
+<li data-id="04"><a href="weeks/04-gpt2.html"><span class="n">4</span><span class="t"><b>GPT-2 구현과 가중치</b><span class="q">GPT-2 아키텍처 구현과 가중치 로드</span></span></a></li>
+<li data-id="05"><a href="weeks/05-dataloader.html"><span class="n">5</span><span class="t"><b>데이터 로더와 초기화</b><span class="q">데이터 로더, 가중치 공유와 초기화</span></span></a></li>
+<li data-id="06"><a href="weeks/06-speed.html"><span class="n">6</span><span class="t"><b>학습 속도 최적화</b><span class="q">bfloat16, torch.compile, Flash Attention</span></span></a></li>
+<li data-id="07"><a href="weeks/07-ddp.html"><span class="n">7</span><span class="t"><b>스케줄러와 DDP</b><span class="q">학습 스케줄러, gradient accumulation, DDP</span></span></a></li>
+<li data-id="08"><a href="weeks/08-eval.html"><span class="n">8</span><span class="t"><b>데이터셋과 평가</b><span class="q">FineWeb-Edu, HellaSwag 평가와 학습</span></span></a></li>
 </ol>
 <script src="assets/config.js"></script>
 <script src="assets/schedule.js"></script>
 ```
+
+[4~8주차는 build-nanoGPT 영상을 구간별로 따라간다. 6~8주차는 GPU가 필요하다.]{.small-note}
 
 ## 처음이라면
 
@@ -32,21 +33,3 @@ html-table-processing: none
 5. 주차를 고르고 파일을 올린다. 참고 코드가 있는 주는 **참고 코드 가져오기**로 시작할 수 있다.
 
 [이 사이트는 누구나 볼 수 있다. 데이터, 가중치, API 키, 연구실 내부 코드는 올리지 않는다.]{.small-note}
-
-## 구조마다 바뀌는 부품
-
-```{=html}
-<div class="parts-wrap"><table class="parts">
-  <thead><tr><th></th><th scope="col">GPT</th><th scope="col">LLaMA</th><th scope="col">Mixtral</th><th scope="col">Gated DeltaNet</th><th scope="col">LLaDA</th><th scope="col">Dory</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Norm</th><td>LayerNorm, 앞에</td><td class="new"><span>RMSNorm</span></td><td></td><td></td><td></td><td class="new"><span>L2 정규화</span></td></tr>
-    <tr><th scope="row">위치 정보</th><td>학습하는 위치 벡터</td><td class="new"><span>RoPE</span></td><td></td><td class="new" rowspan="2"><span>상태 갱신</span></td><td></td><td></td></tr>
-    <tr><th scope="row">Attention</th><td>Multi-head</td><td class="new"><span>GQA</span></td><td></td><td class="new"><span>causal mask 없음</span></td><td></td></tr>
-    <tr><th scope="row">FFN</th><td>GELU FFN</td><td class="new"><span>SwiGLU</span></td><td class="new"><span>router + expert</span></td><td></td><td></td><td></td></tr>
-    <tr><th scope="row">층 쌓기</th><td>한 번씩 지남</td><td></td><td></td><td></td><td></td><td class="new"><span>가운데 층 반복</span></td></tr>
-    <tr><th scope="row">생성 순서</th><td>왼쪽부터</td><td></td><td></td><td></td><td class="new"><span>가린 곳 채우기</span></td><td></td></tr>
-  </tbody>
-</table></div>
-```
-
-[LLaMA는 GPT와, 나머지는 LLaMA와 견준다. <mark>칠한 곳</mark>만 바뀌고, 빈칸은 견준 구조 그대로다.]{.small-note}[표가 잘리면 옆으로 밀어서 본다.]{.small-note .narrow-only}

@@ -1,6 +1,6 @@
-/* 색 다섯 가지. 노란색은 한 가지 뜻으로만 쓴다: 그 구조에서 바뀌는 부분. */
-:root { --ink: #1c1e21; --muted: #62676e; --rule: #e4e6e9; --rule-strong: #c9cdd2; --wash: #f5f6f7; --paper: #ffffff; --mark: #ffd833; --on-mark: #1c1e21; }
-body.quarto-dark { --ink: #e4e6e9; --muted: #9ba1a8; --rule: #2d3034; --rule-strong: #484c52; --wash: #1f2124; --paper: #16171a; --mark: #f2c91d; }
+/* 색 */
+:root { --ink: #1c1e21; --muted: #62676e; --rule: #e4e6e9; --rule-strong: #c9cdd2; --wash: #f5f6f7; --paper: #ffffff; }
+body.quarto-dark { --ink: #e4e6e9; --muted: #9ba1a8; --rule: #2d3034; --rule-strong: #484c52; --wash: #1f2124; --paper: #16171a; }
 
 body { word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
 main.content { padding-bottom: 4rem; }
@@ -23,8 +23,6 @@ main a:not(.btn):hover { text-decoration-color: currentColor; }
 #title-block-header .subtitle { font-size: 1.125rem; color: var(--muted); font-weight: 400; margin-top: .75rem; line-height: 1.6; }
 #title-block-header .description { color: var(--muted); font-size: .9375rem; margin-top: 1.25rem; }
 #title-block-header .description p { margin: 0; }
-.narrow-only { display: none; }
-@media (max-width: 760px) { .narrow-only { display: block; margin-top: .25rem; } }
 main.content h2 { font-size: 1.2rem; font-weight: 650; letter-spacing: -.01em; border: 0; padding: 0; margin: 3rem 0 .9rem; }
 main.content h3 { font-size: 1rem; font-weight: 650; margin: 2rem 0 .6rem; }
 main.content ul, main.content ol { padding-left: 1.25rem; }
@@ -64,15 +62,6 @@ main.content .sched li { margin: 0; border-bottom: 1px solid var(--rule); }
 .quarto-dark .sched-ok { color: #6fd08f !important; }
 .quarto-dark .sched-err { color: #ff8a80 !important; }
 @media (max-width: 520px) { .sched a, .sched .row { grid-template-columns: 1.4rem 1fr; gap: 0 .6rem; padding: .85rem .25rem; } }
-
-/* 구조마다 바뀌는 부품: 바뀐 칸만 형광펜처럼 칠한다 */
-.parts-wrap { overflow-x: auto; margin: 1.25rem 0 .75rem; }
-.parts { width: 100%; min-width: 700px; border-collapse: collapse; table-layout: fixed; font-size: .875rem; line-height: 1.4; }
-.parts th, .parts td { padding: .6rem .5rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--rule); overflow-wrap: normal; }
-.parts thead th { vertical-align: bottom; color: var(--ink); font-weight: 650; font-size: .875rem; border-bottom-color: var(--rule-strong); }
-.parts tbody th { color: var(--muted); font-weight: 400; width: 5.25rem; }
-.parts td.new span { background: var(--mark); color: var(--on-mark); font-weight: 600; padding: .15rem .35rem; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-mark { background: var(--mark); color: var(--on-mark); padding: .05rem .3rem; border-radius: 3px; }
 
 /* 과제 칸 */
 .hw { background: var(--wash); border-radius: 12px; padding: 1.25rem 1.5rem 1.5rem; margin: 1rem 0; }

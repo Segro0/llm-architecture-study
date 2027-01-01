@@ -1,0 +1,49 @@
+---
+title: "Transformer"
+pagetitle: "3주차 Transformer"
+subtitle: "Attention 메커니즘과 MLP"
+description: "3주차"
+listing:
+  id: submissions
+  contents: "../submissions/03/*/index.md"
+  type: table
+  fields: [title, description]
+  sort: [order, title]
+  filter-ui: false
+  sort-ui: false
+  field-display-names:
+    title: "올린 사람"
+    description: "한 줄"
+---
+
+## 따라갈 것
+
+영상 (3Blue1Brown)
+
+- [Transformers, the tech behind LLMs](https://www.youtube.com/watch?v=wjZofJX0v4M) (Deep Learning Chapter 5)
+- [Attention in transformers, step-by-step](https://www.youtube.com/watch?v=eMlx5fFNoYc) (Chapter 6)
+- [How might LLMs store facts](https://www.youtube.com/watch?v=9-Jl0dxWQs8) (Chapter 7)
+
+## 과제
+
+::: {.hw}
+[영상을 보고, attention과 MLP가 각각 무엇을 하는지 보고서에 정리한다.]{.hw-task}
+
+[다음 모임 전까지 올린다.]{.hw-due}
+
+[올릴 파일]{.hw-opt}
+
+- 보고서 `.md`. [보고서 틀 내려받기](../assets/templates/report-03.md){download="report.md"}
+
+[과제 올리기·고치기](../manage.html?week=03){.btn .btn-primary} [참고 코드 보기](../submissions/03/reference/index.html){.btn .btn-outline-primary}
+:::
+
+
+## 올라온 과제
+
+::: {#submissions}
+:::
+
+```{=html}
+<nav class="wk-nav" aria-label="다른 주"><a class="prev" href="02-backprop.html"><span>이전 주</span><b>2주차 역전파와 PyTorch 학습</b></a><a class="next" href="04-gpt2.html"><span>다음 주</span><b>4주차 GPT-2 구현과 가중치</b></a></nav>
+```
