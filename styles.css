@@ -91,4 +91,4 @@ main.content .sched li { margin: 0; border-bottom: 1px solid var(--rule); }
 /* 과제 페이지: 위의 '몇 주차' 링크, 내 과제일 때만 보이는 고치기 링크 */
 .crumb { margin: 2.5rem 0 -2rem; color: var(--muted); font-size: .9375rem; }
 a.manage-link { display: none; }
-a.manage-link.show { display: inline-block; margin-bottom: .5rem; font-size: .9375rem; }
+a.manage-link.show { display: inline-block; margin: 0 1.25rem .5rem 0; font-size: .9375rem; }

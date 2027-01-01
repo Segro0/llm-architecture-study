@@ -54,69 +54,70 @@ html-table-processing: none
       <p><button type="button" id="mgr-board-reload" class="btn btn-sm btn-outline-secondary">다시 불러오기</button></p>
     </div>
 
-    <div id="mgr-work">
-      <div class="mgr-pick">
-        <label>주차 <select id="mgr-week" class="form-select"></select></label>
-        <label id="mgr-folder-row" hidden>폴더 <select id="mgr-folder" class="form-select"></select></label>
-      </div>
+    <div id="mgr-weeks" hidden>
+      <h2>어느 주차의 과제인가요?</h2>
+      <p class="mgr-dim mgr-small">주차 페이지의 <b>보고서 작성</b>이나 <b>파일 올리기</b>를 누르면 바로 그 주로 들어옵니다.</p>
+      <ul id="mgr-week-list" class="mgr-week-list"></ul>
+    </div>
 
+    <div id="mgr-work" hidden>
       <h2 id="mgr-title"></h2>
-      <div id="mgr-empty" class="mgr-empty" hidden>
-        <p id="mgr-empty-text"></p>
-        <button type="button" id="mgr-from-ref" class="btn btn-primary" hidden>참고 코드 가져오기</button>
-      </div>
+      <p class="mgr-links"><a id="mgr-back">주차 페이지로</a><a id="mgr-view" hidden>사이트에서 보기</a></p>
 
-      <div id="mgr-expect" class="mgr-expect" hidden>
-        <h3>이번 주에 올릴 것</h3>
-        <ul id="mgr-expect-list"></ul>
-        <p class="mgr-small">파일 이름은 바꾸셔도 됩니다. <a id="mgr-template" download="report.md">보고서 틀 내려받기</a>로 받아 내 컴퓨터에서 채운 뒤 올려 주세요.</p>
-      </div>
-
-      <h3>파일</h3>
+      <p id="mgr-expect" class="mgr-small" hidden></p>
+      <p id="mgr-ref-empty" class="mgr-empty" hidden>아직 참고 코드가 없습니다. 올리면 그 주 페이지의 올라온 과제 맨 위에 보입니다.</p>
       <table class="mgr-table"><tbody id="mgr-files"></tbody></table>
       <p id="mgr-nofiles" class="mgr-dim">아직 파일이 없습니다.</p>
+      <p id="mgr-report-note" class="mgr-dim mgr-small" hidden>보고서와 보고서에 넣은 그림은 ‘보고서 작성’에서 다루므로 여기에 보이지 않습니다.</p>
       <div id="mgr-drop" class="mgr-drop">
         <p>파일을 여기에 끌어다 놓거나</p>
         <label class="btn btn-outline-primary">파일 고르기<input type="file" id="mgr-pick" multiple hidden></label>
-        <button type="button" id="mgr-new" class="btn btn-outline-primary">새 코드 파일에 붙여 넣기</button>
-        <p class="mgr-dim mgr-small">코드(.py .json .txt), 보고서(.md), 그림, .csv를 올릴 수 있습니다. 파일 하나는 1MB까지이고, 이름이 같으면 새 파일로 바뀝니다.</p>
+        <p class="mgr-dim mgr-small">코드(.py .json .txt), 그림, .csv를 올릴 수 있습니다. 파일 하나는 1MB까지이고, 이름이 같으면 새 파일로 바뀝니다.</p>
       </div>
       <p class="mgr-dim mgr-small mgr-rule">사이트는 누구나 볼 수 있습니다. 데이터, 가중치, 논문 그림, 연구실 내부 코드, 서버 경로, API 키는 올리지 말아 주세요. 다른 사람의 코드를 가져오셨다면 보고서에 출처를 적어 주세요.</p>
 
-      <div id="mgr-warn" class="mgr-warn" role="alert" hidden>
-        <p><b>올리기 전에 한 번 확인해 주세요.</b> 공개 사이트에 올라가면 안 될 것 같은 글자가 보입니다.</p>
-        <ul id="mgr-warn-list"></ul>
-        <p class="mgr-small">키나 서버 경로라면 지우고 다시 올려 주세요. 문제없는 글자라면 그대로 올리셔도 됩니다.</p>
-        <div class="mgr-row">
-          <button type="button" id="mgr-warn-go" class="btn btn-outline-danger">그래도 올리기</button>
-          <button type="button" id="mgr-warn-cancel" class="btn btn-outline-secondary">올리지 않기</button>
-        </div>
-      </div>
-
-      <div id="mgr-editor" class="mgr-editor" hidden>
-        <h3 id="mgr-ed-head"></h3>
-        <label>파일 이름 <input type="text" id="mgr-ed-name" class="form-control" autocomplete="off"></label>
-        <label for="mgr-ed-text" class="visually-hidden">내용</label>
-        <textarea id="mgr-ed-text" class="form-control" spellcheck="false"></textarea>
-        <div class="mgr-row">
-          <button type="button" id="mgr-ed-save" class="btn btn-primary">저장</button>
-          <button type="button" id="mgr-ed-cancel" class="btn btn-outline-secondary">닫기</button>
-        </div>
-      </div>
-
-      <h3>정보</h3>
-      <div class="mgr-form">
-        <label>한 줄 <input type="text" id="mgr-desc" class="form-control" maxlength="140" placeholder="무엇을 만들었고 어디서 막히셨나요? 그 주 목록에 보입니다"></label>
-        <label class="mgr-only-sub">확인 시험 <select id="mgr-status-sel" class="form-select"></select></label>
-        <label class="mgr-only-ref" hidden>설명 <textarea id="mgr-note" class="form-control" rows="3" placeholder="참가자가 무엇을 지우고 다시 짜면 되는지"></textarea></label>
-        <div class="mgr-row">
-          <button type="button" id="mgr-save" class="btn btn-primary">정보 저장</button>
-          <a id="mgr-view" class="btn btn-outline-secondary" hidden>사이트에서 보기</a>
-        </div>
+      <div id="mgr-ref-info" class="mgr-form" hidden>
+        <h3>참고 코드 설명</h3>
+        <label>설명 <textarea id="mgr-note" class="form-control" rows="3" placeholder="참가자가 무엇을 지우고 다시 짜면 되는지"></textarea></label>
+        <div class="mgr-row"><button type="button" id="mgr-save" class="btn btn-primary">설명 저장</button></div>
       </div>
 
       <div class="mgr-danger">
         <button type="button" id="mgr-delete-all"></button>
+      </div>
+    </div>
+
+    <div id="mgr-writer" hidden>
+      <h2 id="mgr-writer-title"></h2>
+      <p class="mgr-links"><a id="mgr-writer-back">주차 페이지로</a><a id="mgr-writer-view" hidden>사이트에서 보기</a></p>
+      <p id="mgr-draft" class="mgr-banner" hidden><span id="mgr-draft-text"></span> <button type="button" id="mgr-draft-drop" class="btn btn-sm btn-outline-secondary">저장된 내용으로 되돌리기</button></p>
+      <label>확인 시험 <select id="mgr-status-sel" class="form-select"></select></label>
+      <div id="mgr-guide" class="mgr-guide" hidden>
+        <p><b>이번 보고서에 담을 것</b></p>
+        <ul id="mgr-guide-list"></ul>
+        <p class="mgr-dim mgr-small">이 안내는 보고서에 저장되지 않습니다. 제목과 순서는 자유롭게 쓰셔도 됩니다.</p>
+      </div>
+      <div class="mgr-tabs">
+        <button type="button" id="mgr-tab-write" class="btn btn-sm btn-outline-secondary active" aria-pressed="true">작성</button>
+        <button type="button" id="mgr-tab-preview" class="btn btn-sm btn-outline-secondary" aria-pressed="false">미리보기</button>
+      </div>
+      <textarea id="mgr-report-text" class="form-control" rows="18" aria-label="보고서 본문"></textarea>
+      <div id="mgr-preview" class="mgr-preview" hidden></div>
+      <p class="mgr-dim mgr-small">Markdown으로 씁니다. <code>## 제목</code>, <code>**굵게**</code>, <code>- 목록</code>, <code>$수식$</code>을 쓸 수 있고, 목록과 표 앞에는 빈 줄을 두어 주세요. 그림은 글칸에 붙여 넣거나 끌어 놓으면 함께 올라갑니다. 쓰는 동안에는 이 브라우저에 임시 저장됩니다.</p>
+      <div class="mgr-row mgr-actions">
+        <button type="button" id="mgr-report-save" class="btn btn-primary">저장</button>
+        <label class="btn btn-outline-secondary">그림 넣기<input type="file" id="mgr-img" accept="image/*" multiple hidden></label>
+      </div>
+      <div id="mgr-report-danger" class="mgr-danger" hidden><button type="button" id="mgr-report-delete"></button></div>
+    </div>
+
+    <div id="mgr-warn" class="mgr-warn" role="alert" hidden>
+      <p><b>올리기 전에 한 번 확인해 주세요.</b> 공개 사이트에 올라가면 안 될 것 같은 글자가 보입니다.</p>
+      <ul id="mgr-warn-list"></ul>
+      <p class="mgr-small">키나 서버 경로라면 지우고 다시 올려 주세요. 문제없는 글자라면 그대로 올리셔도 됩니다.</p>
+      <div class="mgr-row">
+        <button type="button" id="mgr-warn-go" class="btn btn-outline-danger">그래도 올리기</button>
+        <button type="button" id="mgr-warn-cancel" class="btn btn-outline-secondary">올리지 않기</button>
       </div>
     </div>
 
@@ -125,5 +126,6 @@ html-table-processing: none
 </div>
 <script src="assets/config.js"></script>
 <script src="assets/weeks.js"></script>
+<script src="assets/preview.js"></script>
 <script src="assets/manage.js"></script>
 ```

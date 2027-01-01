@@ -17,10 +17,10 @@
   const IMG = new Set(['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp']);
   const LINK = new Set(['csv']);
   const JOB = new Set(['sh', 'bash', 'yaml', 'yml', 'toml']);
-  const TYPES = '코드(.py .json .txt), 보고서(.md), 그림(.png .jpg .gif .svg .webp), .csv';
+  const TYPES = '코드(.py .json .txt), 그림(.png .jpg .gif .svg .webp), .csv';
   const STATUS = ['통과', '일부만 통과', '못 함', '아직 안 돌려 봄'];
   const MAX = 1024 * 1024;
-  const MAX_EDIT = 300 * 1024;
+  const MAX_REPORT = 300 * 1024;
   const TK = 'llm-study-token';
   const UK = 'llm-study-user'; // 사이트의 다른 페이지가 '고치기' 링크를 보일지 정할 때 읽는다
   const XK = 'llm-study-until'; // 로그인이 끝나는 때 (밀리초). 다른 페이지도 이 값을 본다
@@ -33,7 +33,6 @@
   const $ = (id) => document.getElementById(id);
   const ext = (n) => ((n.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase();
   const kind = (n) => (ext(n) in CODE ? 'code' : REPORT.has(ext(n)) ? 'report' : IMG.has(ext(n)) ? 'img' : LINK.has(ext(n)) ? 'link' : '');
-  const editable = (n) => kind(n) === 'code' || ext(n) === 'md';
 
   // 공개 사이트에 올라가면 안 되는 것처럼 보이는 글자. 찾으면 올리기 전에 한 번 묻는다.
   const SUSPECT = [
@@ -207,6 +206,8 @@
     sub('01', 'seo-h', ['model.py']);
     sub('01', 'parkdy', ['gpt.py', 'week1-notes.md']);
     sub('02', 'parkdy', ['bpe.py', 'report.md']);
+    demoPut('submissions/03/demo-user/report.md', '## Attention이 하는 일\n\n토큰끼리 서로를 참고하게 해 줍니다.\n');
+    demoPut('submissions/03/demo-user/index.md', '---\ntitle: "demo-user"\n---\n');
     demoPut('submissions/01/reference/index.md', [
       '---', 'title: "참고 코드"', 'description: "이번 주 과제의 출발점"', 'order: 0', '---', '',
       '[참고 코드 고치기](../../../manage.html?week=01&folder=reference){.manage-link}', '',
@@ -293,9 +294,11 @@
     const imgs = names.filter((n) => kind(n) === 'img');
     const links = names.filter((n) => kind(n) === 'link');
     const back = `../../../manage.html?week=${week}${ref ? '&folder=reference' : ''}`;
-    const out = ['---', `title: ${q(ref ? '참고 코드' : login)}`, `description: ${q(escLine(f.desc) || (ref ? '이번 주 과제의 출발점' : ''))}`];
+    const out = ['---', `title: ${q(ref ? '참고 코드' : login)}`];
+    if (ref) out.push(`description: ${q(escLine(f.desc) || '이번 주 과제의 출발점')}`);
     out.push(ref ? 'order: 0' : `status: ${q(f.status || STATUS[3])}`);
-    out.push('---', '', `[${ref ? '참고 코드 고치기' : '이 과제 고치기'}](${back}){.manage-link}`, '');
+    const edit = ref ? `[참고 코드 고치기](${back}){.manage-link}` : `[보고서 고치기](${back}&view=report){.manage-link} [파일 고치기](${back}){.manage-link}`;
+    out.push('---', '', edit, '');
     if (ref) {
       if (f.note && f.note.trim()) out.push(esc(f.note), '');
       else if (!names.length) out.push(NOT_YET, '');
@@ -340,11 +343,37 @@
     };
   }
 
+  // ---------- 보고서 안내와 글 ----------
+  // 안내 파일(assets/templates/report-주.md)의 <!-- --> 안 '이름: 내용' 줄은 작성 화면에만 보이고,
+  // 주석 밖의 글(예: 빈 표)은 글칸에 처음부터 들어간다.
+  const trimBlock = (t) => String(t).replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
+  const COMMENT = /<!--([\s\S]*?)-->/g;
+  function readTemplate(text) {
+    const t = String(text).replace(/\r\n?/g, '\n');
+    return {
+      guide: [...t.matchAll(COMMENT)].flatMap((m) => m[1].split('\n')).map((x) => x.trim()).filter(Boolean),
+      start: trimBlock(t.replace(COMMENT, '')),
+    };
+  }
+
+  // 비었거나 처음 값 그대로면 보고서가 없는 것으로 본다.
+  function composeReport(text, start) {
+    const body = trimBlock(text);
+    return body && body !== start ? `${body}\n` : '';
+  }
+
+  const reportName = (files) => {
+    const md = files.map((x) => x.name).filter((n) => ext(n) === 'md' && n !== 'index.md').sort();
+    return md.includes('report.md') ? 'report.md' : md[0] || '';
+  };
+
   // ---------- 화면 상태 ----------
-  const S = { login: '', admin: false, week: '01', folder: '', files: [], indexText: '', busy: false, view: 'work' };
+  // 주차와 폴더는 들어온 주소(?week=02&folder=reference)로 정해지고 화면에서 바꾸지 않는다.
+  const S = { login: '', admin: false, week: '', folder: '', files: [], indexText: '', info: { desc: '', status: STATUS[3], note: '' }, report: null, busy: false, view: 'weeks' };
   const dir = () => `submissions/${S.week}/${S.folder}`;
   const isRef = () => S.folder === 'reference';
-  const weekName = () => { const w = WEEKS.find((x) => x.id === S.week); return w ? `${Number(w.id)}주차 ${w.name}` : S.week; };
+  const week = () => WEEKS.find((x) => x.id === S.week);
+  const weekName = () => { const w = week(); return w ? `${Number(w.id)}주차 ${w.name}` : S.week; };
 
   function say(text, tone) {
     const el = $('mgr-status');
@@ -383,7 +412,8 @@
     if (e.status === 409 || e.status === 422) {
       const t = '저장하지 못했습니다. 최신 상태를 다시 불러왔으니 한 번 더 저장해 주세요.';
       say(t, 'err');
-      load().catch(() => {}).then(() => say(t, 'err'));
+      // 작성 화면에서는 쓰던 글을 건드리지 않는다.
+      if (S.view === 'work') load().catch(() => {}).then(() => say(t, 'err'));
       return;
     }
     say(`문제가 생겼습니다: ${e.message || e}`, 'err');
@@ -415,23 +445,27 @@
       $('mgr-who').textContent = S.login;
       if (!perm.push) {
         setBusy(false);
-        $('mgr-work').hidden = true;
         say(`아직 협업자로 등록되지 않았습니다. 운영자에게 GitHub ID(${S.login})를 알려 주시고, 메일로 온 초대를 수락한 뒤 이 페이지를 새로고침해 주세요.`, 'err');
         return;
       }
-      $('mgr-work').hidden = false;
       tokenStore.setUser({ login: S.login, admin: S.admin, id: user.id });
-      const sel = $('mgr-folder');
-      sel.textContent = '';
-      sel.append(new Option(`내 과제 (${S.login})`, S.login));
-      if (S.admin) sel.append(new Option('참고 코드 (운영자)', 'reference'));
-      const want = new URLSearchParams(location.search).get('folder');
-      S.folder = want === 'reference' && S.admin ? 'reference' : S.login;
-      sel.value = S.folder;
-      $('mgr-folder-row').hidden = !S.admin;
+      const q = new URLSearchParams(location.search);
+      const want = q.get('week');
+      S.week = WEEKS.some((w) => w.id === want) ? want : '';
+      S.folder = q.get('folder') === 'reference' && S.admin ? 'reference' : S.login;
       $('mgr-board-btn').hidden = !S.admin;
       setBusy(false);
-      await showView(new URLSearchParams(location.search).get('view') === 'board');
+      say('');
+      if (q.get('view') === 'board' && S.admin) {
+        showView('board');
+        await guard(loadBoard);
+      } else if (!S.week) {
+        showView('weeks');
+      } else {
+        const report = q.get('view') === 'report' && !isRef();
+        if (report) await openReport();
+        else { showView('work'); await load(); }
+      }
     } catch (e) {
       setBusy(false);
       if (e.status === 404) say(`저장소 ${C.owner}/${C.repo}를 찾지 못했습니다. assets/config.js의 owner와 repo를 확인해 주세요.`, 'err');
@@ -440,38 +474,48 @@
   }
 
   // ---------- 불러오기와 그리기 ----------
+  function fillInfo() {
+    $('mgr-status-sel').value = S.info.status;
+    $('mgr-note').value = S.info.note;
+  }
+
+  async function readFolder() {
+    S.files = await listDir(dir());
+    const idx = S.files.find((x) => x.name === 'index.md');
+    S.indexText = idx ? textFromB64((await readFile(idx.path)).content) : '';
+    const f = S.indexText ? parseIndex(S.indexText) : { desc: '', status: '', note: '' };
+    S.info = { desc: f.desc, status: STATUS.includes(f.status) ? f.status : STATUS[3], note: f.note };
+    fillInfo();
+    // 보고서와 거기에 넣은 그림은 '파일 올리기' 화면에서 다루지 않는다.
+    const md = isRef() ? '' : reportName(S.files);
+    const file = S.files.find((x) => x.name === md);
+    const text = file ? textFromB64((await readFile(file.path)).content) : '';
+    S.reportFiles = new Set(md ? [md, ...usedImages(text)] : []);
+  }
+
+  const usedImages = (text) => [...String(text).matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)|<img[^>]+src=["']([^"']+)/g)]
+    .map((m) => (m[1] || m[2]).replace(/^\.\//, ''))
+    .filter((n) => IMG.has(ext(n)));
+  const ownFiles = () => S.files.filter((x) => x.name !== 'index.md' && !S.reportFiles.has(x.name));
+
+  function pageLinks(back, view) {
+    $(back).href = `weeks/${week().slug}.html`;
+    $(view).hidden = !S.files.some((x) => x.name === 'index.md');
+    $(view).href = `${dir()}/index.html`;
+  }
+
   async function load() {
     setBusy(true);
     say('불러오고 있습니다.');
     try {
-      S.files = await listDir(dir());
-      const idx = S.files.find((x) => x.name === 'index.md');
-      S.indexText = idx ? textFromB64((await readFile(idx.path)).content) : '';
-      const f = S.indexText ? parseIndex(S.indexText) : { desc: '', status: '', note: '' };
-      $('mgr-desc').value = f.desc;
-      $('mgr-status-sel').value = STATUS.includes(f.status) ? f.status : STATUS[3];
-      $('mgr-note').value = f.note;
+      await readFolder();
       hideWarn();
-      for (const el of document.querySelectorAll('.mgr-only-sub')) el.hidden = isRef();
-      for (const el of document.querySelectorAll('.mgr-only-ref')) el.hidden = !isRef();
-      $('mgr-title').textContent = `${weekName()} · ${isRef() ? '참고 코드' : '내 과제'}`;
-      const view = $('mgr-view');
-      view.hidden = !idx;
-      view.href = `${dir()}/index.html`;
-      $('mgr-empty').hidden = !!idx || S.files.length > 0;
-      S.refFiles = [];
-      if (!isRef() && !S.files.length) {
-        S.refFiles = (await listDir(`submissions/${S.week}/reference`)).filter((x) => x.name !== 'index.md' && kind(x.name));
-      }
-      $('mgr-from-ref').hidden = !S.refFiles.length;
-      $('mgr-empty-text').textContent = isRef()
-        ? '아직 참고 코드가 없습니다. 올리면 그 주 페이지의 올라온 과제 맨 위에 보입니다.'
-        : S.refFiles.length
-          ? '아직 올린 파일이 없습니다. 참고 코드를 가져와 과제 부분만 다시 짜셔도 되고, 직접 짠 코드를 바로 올리셔도 됩니다.'
-          : '아직 올린 파일이 없습니다. 코드 파일을 올리고 아래 정보를 저장하면 그 주 페이지 목록에 보입니다.';
-      renderFiles();
+      $('mgr-title').textContent = `${weekName()} · ${isRef() ? '참고 코드' : '파일 올리기'}`;
+      pageLinks('mgr-back', 'mgr-view');
+      $('mgr-ref-info').hidden = !isRef();
+      $('mgr-report-note').hidden = !S.reportFiles.size;
       renderExpect();
-      closeEditor();
+      renderFiles();
       say('');
     } finally {
       setBusy(false);
@@ -481,9 +525,9 @@
   function renderFiles() {
     const tbody = $('mgr-files');
     tbody.textContent = '';
-    const list = S.files.filter((x) => x.name !== 'index.md');
-    $('mgr-nofiles').hidden = list.length > 0 || !$('mgr-empty').hidden;
-    // 편집은 코드와 .md 보고서만 된다
+    const list = ownFiles();
+    $('mgr-nofiles').hidden = list.length > 0 || isRef();
+    $('mgr-ref-empty').hidden = !isRef() || list.length > 0;
     for (const file of list) {
       const tr = document.createElement('tr');
       const name = document.createElement('td');
@@ -493,34 +537,26 @@
       size.className = 'mgr-dim';
       const act = document.createElement('td');
       act.className = 'mgr-act';
-      if (editable(file.name) && file.size <= MAX_EDIT) {
-        const b = button('편집', 'btn-outline-secondary', () => openEditor(file));
-        act.append(b);
-      }
       act.append(twoStep('지우기', '정말 지울까요?', () => removeFile(file)));
       tr.append(name, size, act);
       tbody.append(tr);
     }
   }
-  // 이번 주에 올릴 것. 안내일 뿐이고 이름이 같은지는 따지지 않는다.
+  // 이번 주에 올릴 파일. 안내일 뿐이고 이름이 같은지는 따지지 않는다.
   function renderExpect() {
-    const w = WEEKS.find((x) => x.id === S.week);
-    const box = $('mgr-expect');
-    const ul = $('mgr-expect-list');
-    $('mgr-template').href = `assets/templates/report-${S.week}.md`;
-    if (isRef() || !w || !Array.isArray(w.files)) { box.hidden = true; return; }
-    box.hidden = false;
-    ul.textContent = '';
-    for (const n of w.files) {
-      const li = document.createElement('li');
+    const p = $('mgr-expect');
+    const w = week();
+    p.textContent = '';
+    p.hidden = isRef() || !w || !Array.isArray(w.files);
+    if (p.hidden) return;
+    if (!w.files.length) { p.textContent = '이번 주는 올릴 코드가 없습니다. 보고서만 작성하시면 됩니다.'; return; }
+    p.append('이번 주에 올릴 파일: ');
+    w.files.forEach((n, i) => {
       const t = document.createElement('code');
       t.textContent = n;
-      li.append(t);
-      ul.append(li);
-    }
-    const li = document.createElement('li');
-    li.textContent = '보고서 (.md)';
-    ul.append(li);
+      p.append(i ? ', ' : '', t);
+    });
+    p.append('. 파일 이름은 바꾸셔도 됩니다.');
   }
 
   function button(label, cls, fn) {
@@ -545,7 +581,7 @@
 
   // ---------- 쓰기 ----------
   const formFields = () => ({
-    desc: $('mgr-desc').value,
+    desc: S.info.desc,
     status: $('mgr-status-sel').value,
     note: $('mgr-note').value,
   });
@@ -564,25 +600,25 @@
   const msg = (what) => `${Number(S.week)}주차 ${isRef() ? '참고 코드' : S.login}: ${what}`;
 
   // 파일 이름 목록으로 index.md를 새로 만든다. 같은 커밋에 함께 넣는다.
-  function indexChange(names) {
+  function indexChange(names, fields) {
     const list = [...new Set(names)].filter((n) => n !== 'index.md').map((name) => ({ name }));
-    const text = buildIndex(formFields(), list, S.week, S.folder, S.login);
+    const text = buildIndex(fields || formFields(), list, S.week, S.folder, S.login);
     return { path: `${dir()}/index.md`, b64: b64FromText(text), text };
   }
   const names = (files) => files.map((x) => x.name);
 
-  function saveInfo() {
+  function saveRefInfo() {
     guard(async () => {
       const files = await listDir(dir());
       const idx = indexChange(names(files));
       if (files.some((x) => x.name === 'index.md') && idx.text === S.indexText) return load();
-      await commit([idx], msg('정보 저장'));
+      await commit([idx], msg('설명 저장'));
       await load();
     }, '저장했습니다. 몇 분 뒤 그 주 페이지에서 보실 수 있습니다.');
   }
 
   function checkName(n) {
-    if (ext(n) === 'ipynb') return '노트북 파일은 받지 않습니다. Jupyter에서 File → Save and Export Notebook As → Markdown으로 내보낸 뒤 .md와 그림 파일을 올려 주세요.';
+    if (ext(n) === 'ipynb') return '노트북 파일은 받지 않습니다. 코드는 .py로 내려받아 올리고(Colab은 File → Download), 결과 그림은 ‘보고서 작성’에 붙여 넣어 주세요.';
     if (JOB.has(ext(n))) return '실행 스크립트와 작업 설정(.sh .yaml .yml)은 연구실 안에서만 쓰고 여기에는 올리지 말아 주세요. 학습 설정은 .json으로 올리시면 됩니다.';
     if (!validName(n)) return '파일 이름에는 영문, 숫자, . _ -만 쓸 수 있고, 영문이나 숫자로 시작해야 합니다. index.md라는 이름은 쓸 수 없습니다.';
     if (!kind(n)) return `올릴 수 있는 파일은 ${TYPES}입니다.`;
@@ -598,7 +634,8 @@
       const findings = [];
       const notes = [];
       for (const f of files) {
-        const problem = checkName(f.name) || (f.size > MAX ? '1MB가 넘습니다' : '');
+        const problem = (ext(f.name) === 'md' && !isRef() ? '보고서는 주차 페이지의 ‘보고서 작성’에서 써 주세요.' : '')
+          || checkName(f.name) || (f.size > MAX ? '1MB가 넘습니다' : '');
         if (problem) { skipped.push(`${f.name}: ${problem}`); continue; }
         let bytes = new Uint8Array(await f.arrayBuffer());
         if (kind(f.name) === 'code' || kind(f.name) === 'report') {
@@ -627,26 +664,6 @@
     }, '');
   }
 
-  // 그 주 참고 코드를 내 폴더로 복사한다. 내 폴더가 비어 있을 때만 쓴다.
-  function fromReference() {
-    guard(async () => {
-      if ((await listDir(dir())).length) return load();
-      const refs = (await listDir(`submissions/${S.week}/reference`)).filter((x) => x.name !== 'index.md' && kind(x.name));
-      const changes = [];
-      for (const f of refs) {
-        say(`가져오고 있습니다: ${f.name}`);
-        const data = await readFile(f.path);
-        const b64 = String((data && data.content) || '').replace(/\s/g, '');
-        if (b64) changes.push({ path: `${dir()}/${f.name}`, b64, name: f.name });
-      }
-      if (changes.length) {
-        changes.push(indexChange(changes.map((c) => c.name)));
-        await commit(changes, msg('참고 코드 가져옴'));
-      }
-      await load();
-    }, '참고 코드를 가져왔습니다. 편집을 눌러 과제 부분을 다시 짜 보세요.');
-  }
-
   function removeFile(file) {
     guard(async () => {
       const files = await listDir(dir());
@@ -663,48 +680,222 @@
 
   function removeAll() {
     guard(async () => {
-      const files = await listDir(dir());
+      await readFolder();
+      const idx = S.files.find((x) => x.name === 'index.md');
+      const changes = ownFiles().map((f) => ({ path: f.path, del: true }));
       // 주 페이지의 '참고 코드 보기'가 참고 코드의 index.md를 가리키니, 지우지 않고 처음 상태로 돌린다.
-      const changes = files.filter((f) => !(isRef() && f.name === 'index.md')).map((f) => ({ path: f.path, del: true }));
       if (isRef()) changes.push({ path: `${dir()}/index.md`, b64: b64FromText(buildIndex({}, [], S.week, S.folder, S.login)) });
-      await commit(changes, msg('과제 모두 지움'));
+      else if (S.reportFiles.size) changes.push(indexChange([...S.reportFiles].filter((n) => S.files.some((x) => x.name === n))));
+      else if (idx) changes.push({ path: idx.path, del: true });
+      await commit(changes, msg('파일 모두 지움'));
       await load();
-    }, '이 주 과제를 모두 지웠습니다.');
+    }, '올린 파일을 모두 지웠습니다.');
   }
 
-  // ---------- 편집기 ----------
-  let editing = null;
-  function openEditor(file) {
+  // ---------- 보고서 작성 ----------
+  // 쓰는 글은 이 브라우저에 임시 저장한다. 로그인이 끝나거나 창을 닫아도 남는다.
+  const draftKey = () => `llm-study-draft:${S.week}:${S.login}`;
+  const readDraft = () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+      return d && typeof d.text === 'string' ? d : null;
+    } catch (e) { return null; }
+  };
+  function dropDraft() { try { localStorage.removeItem(draftKey()); } catch (e) { /* 무시 */ } }
+
+  const area = () => $('mgr-report-text');
+
+  function keepDraft() {
+    if (S.view !== 'writer' || !S.report) return;
+    const { sha, saved, start } = S.report;
+    const text = area().value;
+    const status = $('mgr-status-sel').value;
+    if (composeReport(text, start) === composeReport(saved, start) && status === S.info.status) return dropDraft();
+    try { localStorage.setItem(draftKey(), JSON.stringify({ base: sha, status, text })); } catch (e) { /* 무시 */ }
+  }
+
+  function setTab(preview) {
+    area().hidden = preview;
+    $('mgr-preview').hidden = !preview;
+    for (const [id, on] of [['mgr-tab-write', !preview], ['mgr-tab-preview', preview]]) {
+      $(id).classList.toggle('active', on);
+      $(id).setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function fillBox(text) {
+    area().value = text;
+    setTab(false);
+  }
+
+  function renderGuide(lines) {
+    const list = $('mgr-guide-list');
+    list.textContent = '';
+    for (const line of lines) {
+      const li = document.createElement('li');
+      const m = line.match(/^([^:]{1,10}):\s*(.+)$/);
+      if (m) {
+        const b = document.createElement('b');
+        b.textContent = m[1];
+        li.append(b, ` ${m[2]}`);
+      } else li.textContent = line;
+      list.append(li);
+    }
+    $('mgr-guide').hidden = !lines.length;
+  }
+
+  async function loadTemplate() {
+    try {
+      const r = await fetch(`assets/templates/report-${S.week}.md`, { cache: 'no-store' });
+      if (r.ok) return readTemplate(await r.text());
+    } catch (e) { /* 안내 없이 쓴다 */ }
+    return { guide: [], start: '' };
+  }
+
+  // 미리보기. 같은 폴더의 그림은 저장소에서 읽어 와 보여 준다.
+  const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
+  function openPreview() {
     guard(async () => {
-      editing = file || null;
-      $('mgr-ed-name').value = file ? file.name : 'model.py';
-      $('mgr-ed-name').readOnly = !!file;
-      $('mgr-ed-text').value = file ? textFromB64((await readFile(file.path)).content) : '';
-      $('mgr-editor').hidden = false;
-      $('mgr-ed-head').textContent = file ? `${file.name} 편집` : '새 코드 파일';
-      $('mgr-ed-text').focus();
+      say('미리보기를 만들고 있습니다.');
+      const text = area().value;
+      const files = await listDir(dir());
+      const urls = new Map();
+      for (const n of new Set(usedImages(text))) {
+        const f = files.find((x) => x.name === n);
+        if (f) urls.set(n, `data:${MIME[ext(n)]};base64,${(await readFile(f.path)).content.replace(/\s/g, '')}`);
+      }
+      const view = $('mgr-preview');
+      view.textContent = '';
+      view.append(window.renderMarkdown(text, {
+        image: (src) => (/^https?:\/\//i.test(src) ? src : urls.get(src.replace(/^\.\//, '')) || ''),
+        link: (href) => (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(href) ? href : `${dir()}/${href}`),
+      }));
+      if (!view.textContent.trim() && !view.querySelector('img')) view.textContent = '아직 쓴 글이 없습니다.';
+      setTab(true);
+      say('');
     });
   }
-  function closeEditor() { editing = null; $('mgr-editor').hidden = true; }
 
-  function saveEditor(force) {
-    const name = $('mgr-ed-name').value.trim();
-    const raw = $('mgr-ed-text').value;
-    const problem = checkName(name) || (!editable(name) ? '편집기에서는 코드(.py .json .txt)와 보고서(.md)만 고칠 수 있습니다.' : '');
-    if (problem) return say(problem, 'err');
-    const c = checkText(name, raw);
-    if (c.problem) return say(c.problem, 'err');
-    if (new TextEncoder().encode(c.text).length > MAX_EDIT) return say('300KB가 넘는 파일은 편집기 대신 파일 올리기를 이용해 주세요.', 'err');
-    if (c.findings.length && force !== true) return showWarn(c.findings, () => saveEditor(true));
+  function openReport() {
+    return guard(async () => {
+      say('불러오고 있습니다.');
+      await readFolder();
+      const name = reportName(S.files);
+      const file = S.files.find((x) => x.name === name);
+      const tpl = await loadTemplate();
+      const saved = file ? trimBlock(textFromB64((await readFile(file.path)).content)) : tpl.start;
+      S.report = { name: name || 'report.md', sha: file ? file.sha : '', saved, start: tpl.start };
+      const draft = readDraft();
+      renderGuide(tpl.guide);
+      fillBox(draft ? draft.text : saved);
+      if (draft) {
+        if (STATUS.includes(draft.status)) $('mgr-status-sel').value = draft.status;
+        $('mgr-draft-text').textContent = draft.base === S.report.sha
+          ? '저장하지 않고 남아 있던 글을 불러왔습니다.'
+          : '저장하지 않고 남아 있던 글을 불러왔습니다. 그 사이 저장된 보고서가 바뀌었으니 확인해 주세요.';
+      }
+      $('mgr-draft').hidden = !draft;
+      $('mgr-writer-title').textContent = `${weekName()} · 보고서 작성`;
+      renderReportLinks();
+      hideWarn();
+      showView('writer');
+      say('');
+    });
+  }
+
+  function renderReportLinks() {
+    pageLinks('mgr-writer-back', 'mgr-writer-view');
+    $('mgr-report-danger').hidden = !S.report.sha;
+  }
+
+  // 보고서 글과 작성 화면에서 넣은 그림(fig1.png …)을 지운다. 다른 파일은 그대로 둔다.
+  function removeReport() {
     guard(async () => {
+      await readFolder();
+      const { name } = S.report;
+      const gone = S.files.filter((x) => x.name === name || (S.reportFiles.has(x.name) && /^fig\d+\./.test(x.name)));
+      if (!gone.length) return;
+      const rest = S.files.filter((x) => x.name !== 'index.md' && !gone.includes(x));
+      const idx = S.files.find((x) => x.name === 'index.md');
+      const changes = gone.map((f) => ({ path: f.path, del: true }));
+      if (rest.length) changes.push(indexChange(names(rest), S.info));
+      else if (idx) changes.push({ path: idx.path, del: true });
+      await commit(changes, msg('보고서 지움'));
+      dropDraft();
+      $('mgr-draft').hidden = true;
+      await readFolder();
+      const tpl = await loadTemplate();
+      S.report = { name: 'report.md', sha: '', saved: tpl.start, start: tpl.start };
+      fillBox(tpl.start);
+      renderReportLinks();
+    }, '보고서를 지웠습니다.');
+  }
+
+  function discardDraft() {
+    dropDraft();
+    $('mgr-draft').hidden = true;
+    fillBox(S.report.saved);
+    fillInfo();
+    say('저장된 내용으로 되돌렸습니다.');
+  }
+
+  function saveReport(force) {
+    if (S.busy) return;
+    const text = area().value;
+    const { name, start } = S.report;
+    const c = checkText(name, composeReport(text, start));
+    if (c.problem) return say(c.problem, 'err');
+    if (new TextEncoder().encode(c.text).length > MAX_REPORT) return say('보고서가 300KB를 넘습니다. 긴 출력은 파일로 올려 주세요.', 'err');
+    if (c.findings.length && force !== true) return showWarn(c.findings, () => saveReport(true));
+    guard(async () => {
+      say('저장하고 있습니다.');
       const files = await listDir(dir());
       const cur = files.find((x) => x.name === name);
-      if (!editing && cur) throw new Error(`${name} 파일이 이미 있습니다. 목록에서 편집을 눌러 주세요.`);
-      const changes = [{ path: `${dir()}/${name}`, b64: b64FromText(c.text) }];
-      if (!cur) changes.push(indexChange([...names(files), name]));
-      await commit(changes, msg(`${name} ${cur ? '고침' : '만듦'}`));
-      await load();
-    }, [`${name}을 저장했습니다. 몇 분 뒤 그 주 페이지에서 보실 수 있습니다.`, ...c.notes].join(' '));
+      if (!c.text && cur) throw new Error('보고서가 비어 있습니다. 보고서를 지우려면 아래 ‘보고서 지우기’를 눌러 주세요.');
+      const changes = c.text ? [{ path: `${dir()}/${name}`, b64: b64FromText(c.text) }] : [];
+      changes.push(indexChange(c.text ? [...names(files), name] : names(files)));
+      await commit(changes, msg(c.text ? '보고서 저장' : '정보 저장'));
+      dropDraft();
+      $('mgr-draft').hidden = true;
+      await readFolder();
+      S.report.saved = text;
+      S.report.sha = (S.files.find((x) => x.name === name) || {}).sha || '';
+      renderReportLinks();
+    }, ['저장했습니다. 몇 분 뒤 그 주 페이지에서 보실 수 있습니다.', ...c.notes].join(' '));
+  }
+
+  // 그림은 바로 올리고, 커서 자리에 ![](이름)을 넣는다.
+  const IMG_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
+  function addImages(fileList) {
+    const files = [...fileList].filter((f) => f.type in IMG_TYPES);
+    if (!files.length) return say('보고서에는 그림 파일(.png .jpg .gif .svg .webp)만 넣을 수 있습니다.', 'err');
+    if (files.some((f) => f.size > MAX)) return say('그림이 1MB를 넘습니다. 크기를 줄여서 다시 넣어 주세요.', 'err');
+    const target = area();
+    const at = target.selectionStart;
+    guard(async () => {
+      say('그림을 올리고 있습니다.');
+      const have = names(await listDir(dir()));
+      const changes = [];
+      const added = [];
+      let n = 1;
+      for (const f of files) {
+        while (have.some((x) => x.toLowerCase().startsWith(`fig${n}.`))) n += 1;
+        const name = `fig${n}.${IMG_TYPES[f.type]}`;
+        n += 1;
+        changes.push({ path: `${dir()}/${name}`, b64: b64FromBytes(new Uint8Array(await f.arrayBuffer())) });
+        added.push(name);
+      }
+      // 아직 저장하지 않은 '확인 시험' 값은 올리지 않는다.
+      changes.push(indexChange([...have, ...added], S.info));
+      await commit(changes, msg(`그림 ${added.length}개 올림`));
+      const before = target.value.slice(0, at);
+      const after = target.value.slice(at);
+      const head = `${before}${before && !before.endsWith('\n') ? '\n\n' : ''}${added.map((x) => `![](${x})`).join('\n\n')}`;
+      target.value = `${head}${after && !after.startsWith('\n') ? '\n\n' : ''}${after}`;
+      setTab(false);
+      target.selectionStart = target.selectionEnd = head.length;
+      keepDraft();
+    }, '그림을 넣었습니다. 글도 저장해 주세요.');
   }
 
   // ---------- 제출 현황 (운영자만) ----------
@@ -823,69 +1014,90 @@
     table.hidden = !list.length;
   }
 
-  // '내 과제'와 '제출 현황' 사이를 오간다. 제출 현황은 운영자에게만 있다.
-  function showView(board) {
-    S.view = board && S.admin ? 'board' : 'work';
-    const b = S.view === 'board';
-    $('mgr-work').hidden = b;
-    $('mgr-board').hidden = !b;
-    $('mgr-board-btn').textContent = b ? '내 과제로' : '제출 현황';
+  // ---------- 화면 바꾸기 ----------
+  // weeks: 주차를 정하지 않고 들어온 화면, work: 파일, writer: 보고서, board: 제출 현황(운영자)
+  function showView(view) {
+    S.view = view;
+    for (const v of ['weeks', 'work', 'writer', 'board']) $(`mgr-${v}`).hidden = v !== view;
+    $('mgr-board-btn').textContent = view === 'board' ? '내 과제로' : '제출 현황';
     remember();
-    return b ? loadBoard() : load();
   }
 
-  // ---------- 시작 ----------
-  // 주소에 주차가 있으면 그 주, 없으면 마지막으로 고른 주, 처음이면 1주차
-  const WK = 'llm-study-week';
-  function pickWeek() {
-    const want = new URLSearchParams(location.search).get('week');
-    if (WEEKS.some((w) => w.id === want)) return want;
-    let last = '';
-    try { last = localStorage.getItem(WK) || ''; } catch (e) { last = ''; }
-    return WEEKS.some((w) => w.id === last) ? last : WEEKS[0].id;
+  function toggleBoard() {
+    if (S.busy) return;
+    hideWarn();
+    say('');
+    if (S.view !== 'board') { S.from = S.view; showView('board'); guard(loadBoard); return; }
+    const back = S.from || (S.week ? 'work' : 'weeks');
+    showView(back);
+    if (back === 'work') guard(load);
   }
 
+  // 새로고침하거나 다시 로그인해도 같은 화면으로 돌아오게 주소에 적어 둔다.
   function remember() {
-    try { localStorage.setItem(WK, S.week); } catch (e) { /* 무시 */ }
     try {
       const u = new URL(location.href);
-      u.searchParams.set('week', S.week);
-      if (isRef()) u.searchParams.set('folder', 'reference'); else u.searchParams.delete('folder');
-      if (S.view === 'board') u.searchParams.set('view', 'board'); else u.searchParams.delete('view');
+      const set = (k, v) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+      set('week', S.week);
+      set('folder', S.week && isRef() ? 'reference' : '');
+      set('view', { writer: 'report', board: 'board' }[S.view] || '');
       history.replaceState(null, '', u);
     } catch (e) { /* 주소를 못 바꾸는 환경 */ }
   }
 
+  // ---------- 시작 ----------
   function init() {
-    const wk = $('mgr-week');
-    for (const w of WEEKS) wk.append(new Option(`${Number(w.id)}주차 ${w.name}`, w.id));
-    S.week = pickWeek();
-    wk.value = S.week;
-    try { localStorage.setItem(WK, S.week); } catch (e) { /* 무시 */ }
-    wk.addEventListener('change', () => { S.week = wk.value; remember(); guard(load); });
-    $('mgr-folder').addEventListener('change', (e) => { S.folder = e.target.value; remember(); guard(load); });
-    $('mgr-save').addEventListener('click', saveInfo);
+    for (const w of WEEKS) {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = `${Number(w.id)}주차 ${w.name}`;
+      li.append(name);
+      for (const [label, q] of [['파일 올리기', ''], ['보고서 작성', '&view=report']]) {
+        const a = document.createElement('a');
+        a.href = `manage.html?week=${w.id}${q}`;
+        a.textContent = label;
+        li.append(a);
+      }
+      $('mgr-week-list').append(li);
+    }
+    $('mgr-save').addEventListener('click', saveRefInfo);
     $('mgr-pick').addEventListener('change', (e) => { uploadFiles(e.target.files); e.target.value = ''; });
-    $('mgr-new').addEventListener('click', () => openEditor(null));
-    $('mgr-from-ref').addEventListener('click', fromReference);
-    $('mgr-ed-save').addEventListener('click', () => saveEditor(false));
-    $('mgr-ed-cancel').addEventListener('click', closeEditor);
-    $('mgr-ed-text').addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab' || e.shiftKey) return;
-      e.preventDefault();
-      const t = e.target;
-      const s = t.selectionStart;
-      t.value = `${t.value.slice(0, s)}    ${t.value.slice(t.selectionEnd)}`;
-      t.selectionStart = t.selectionEnd = s + 4;
-    });
-    $('mgr-delete-all').replaceWith(Object.assign(twoStep('이 주 과제 전부 지우기', '정말 전부 지울까요?', removeAll), { id: 'mgr-delete-all' }));
+    $('mgr-delete-all').replaceWith(Object.assign(twoStep('올린 파일 전부 지우기', '정말 전부 지울까요?', removeAll), { id: 'mgr-delete-all' }));
     const drop = $('mgr-drop');
     drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('mgr-over'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('mgr-over'));
     drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('mgr-over'); uploadFiles(e.dataTransfer.files); });
     for (const s of STATUS) $('mgr-status-sel').append(new Option(s, s));
 
-    $('mgr-board-btn').addEventListener('click', () => guard(() => showView(S.view !== 'board')));
+    $('mgr-report-delete').replaceWith(Object.assign(twoStep('보고서 지우기', '정말 지울까요?', removeReport), { id: 'mgr-report-delete' }));
+    $('mgr-report-save').addEventListener('click', () => saveReport(false));
+    $('mgr-draft-drop').addEventListener('click', discardDraft);
+    $('mgr-status-sel').addEventListener('change', keepDraft);
+    $('mgr-img').addEventListener('change', (e) => {
+      const files = [...e.target.files];
+      e.target.value = '';
+      if (S.report && files.length) addImages(files);
+    });
+    $('mgr-tab-write').addEventListener('click', () => setTab(false));
+    $('mgr-tab-preview').addEventListener('click', openPreview);
+    const text = $('mgr-report-text');
+    text.addEventListener('input', keepDraft);
+    text.addEventListener('paste', (e) => {
+      const data = e.clipboardData;
+      const files = [...((data && data.files) || [])].filter((f) => f.type.startsWith('image/'));
+      // 표 계산 프로그램처럼 글과 그림이 함께 오면 글을 붙인다.
+      if (!files.length || data.getData('text/plain')) return;
+      e.preventDefault();
+      addImages(files);
+    });
+    text.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+    text.addEventListener('drop', (e) => {
+      if (!e.dataTransfer.files.length) return;
+      e.preventDefault();
+      addImages(e.dataTransfer.files);
+    });
+
+    $('mgr-board-btn').addEventListener('click', toggleBoard);
     $('mgr-board-reload').addEventListener('click', () => guard(loadBoard));
     $('mgr-logout').addEventListener('click', () => { tokenStore.clear(); token = ''; showLogin('로그아웃했습니다.'); });
     $('mgr-oauth').addEventListener('click', () => {
@@ -939,5 +1151,5 @@
   else init();
 
   // 시험용으로 밖에서 쓸 수 있게 둔다.
-  window.__studyManage = { buildIndex, parseIndex };
+  window.__studyManage = { buildIndex, parseIndex, readTemplate, composeReport };
 })();

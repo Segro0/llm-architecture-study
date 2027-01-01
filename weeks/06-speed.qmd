@@ -7,13 +7,12 @@ listing:
   id: submissions
   contents: "../submissions/06/*/index.md"
   type: table
-  fields: [title, description]
+  fields: [title]
   sort: [order, title]
   filter-ui: false
   sort-ui: false
   field-display-names:
     title: "올린 사람"
-    description: "한 줄"
 ---
 
 ## 함께 볼 자료
@@ -31,11 +30,11 @@ listing:
 [올릴 파일]{.hw-opt}
 
 - `train_gpt2.py`
-- 보고서 `.md`. [보고서 틀 내려받기](../assets/templates/report-06.md){download="report.md"}
+- 보고서 (아래 **보고서 작성**에서 쓰시면 됩니다)
 
 [파일 이름은 바꾸셔도 됩니다. GPU가 필요하며, Colab 기본 GPU를 사용합니다.]{.small-note}
 
-[과제 올리기·고치기](../manage.html?week=06){.btn .btn-primary} [참고 코드 보기](../submissions/06/reference/index.html){.btn .btn-outline-primary}
+[보고서 작성](../manage.html?week=06&view=report){.btn .btn-primary} [파일 올리기](../manage.html?week=06){.btn .btn-outline-primary} [참고 코드 보기](../submissions/06/reference/index.html){.btn .btn-outline-primary}
 :::
 
 
