@@ -6,14 +6,14 @@ order: 0
 
 [참고 코드 고치기](../../../manage.html?week=04&folder=reference){.manage-link}
 
-`model.py`는 GPT-2 구현이고 `test_gpt2.py`는 확인 코드입니다. `torch`와 `transformers`가 필요하며, 처음 실행할 때 GPT-2 가중치(약 500MB)를 내려받습니다.
+`train_gpt2.py`는 `forward` 세 곳을 비운 뼈대 코드이고 `test_gpt2.py`는 확인 코드입니다. `torch`, `transformers`, `tiktoken`이 필요하며, 처음 실행할 때 GPT-2 가중치(약 500MB)를 내려받습니다.
 
 ## 코드
 
-### model.py
+### train_gpt2.py
 
 ``````python
-{{< include model.py >}}
+{{< include train_gpt2.py >}}
 ``````
 
 ### test_gpt2.py
